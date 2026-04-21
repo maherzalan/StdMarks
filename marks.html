@@ -1,0 +1,4913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام دمج بيانات الطلاب مع درجات متعددة</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --performance-color: #9b59b6;
+            --null-color: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+            .header h1 {
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+                font-size: 1.8rem;
+            }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+            padding: 12px 15px;
+            font-size: 1rem;
+        }
+
+        .file-upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px 15px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            background-color: #f9f9f9;
+        }
+
+            .file-upload-area:hover {
+                border-color: var(--secondary-color);
+                background-color: rgba(52, 152, 219, 0.05);
+            }
+
+            .file-upload-area.dragover {
+                border-color: var(--success-color);
+                background-color: rgba(39, 174, 96, 0.1);
+            }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            font-weight: 600;
+            color: var(--primary-color);
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-primary:hover {
+                background-color: #2980b9;
+                transform: translateY(-2px);
+            }
+
+        .btn-success {
+            background-color: var(--success-color);
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-success:hover {
+                background-color: #219653;
+                transform: translateY(-2px);
+            }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-warning:hover {
+                background-color: #d68910;
+                transform: translateY(-2px);
+            }
+
+        .btn-info {
+            background-color: #17a2b8;
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-info:hover {
+                background-color: #138496;
+                transform: translateY(-2px);
+            }
+
+        .btn-purple {
+            background-color: #6f42c1;
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+        }
+
+            .btn-purple:hover {
+                background-color: #59359c;
+                transform: translateY(-2px);
+                color: white;
+            }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: var(--primary-color) !important;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 0.9rem;
+        }
+
+        .null-value {
+            color: var(--null-color);
+            font-style: italic;
+            background-color: #f8f9fa;
+        }
+
+        .has-grades {
+            background-color: rgba(39, 174, 96, 0.05);
+        }
+
+        .no-grades {
+            background-color: rgba(231, 76, 60, 0.05);
+        }
+
+        .stats-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+            .stats-card.blue {
+                background: linear-gradient(135deg, #3498db, #2980b9);
+            }
+
+            .stats-card.green {
+                background: linear-gradient(135deg, #27ae60, #219653);
+            }
+
+            .stats-card.orange {
+                background: linear-gradient(135deg, #e67e22, #d35400);
+            }
+
+            .stats-card.red {
+                background: linear-gradient(135deg, #e74c3c, #c0392b);
+            }
+
+            .stats-card.purple {
+                background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            }
+
+            .stats-card.performance {
+                background: linear-gradient(135deg, var(--performance-color), #8e44ad);
+            }
+
+            .stats-card.null {
+                background: linear-gradient(135deg, var(--null-color), #7f8c8d);
+            }
+
+        .stats-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .student-id {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .material-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            padding: 1rem 0;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .column-selector {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px solid #e9ecef;
+            font-size: 0.85rem;
+        }
+
+        .match-badge {
+            background-color: var(--success-color);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-right: 5px;
+        }
+
+        .common-fields-container {
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .common-field {
+            display: inline-block;
+            background-color: white;
+            padding: 6px 12px;
+            margin: 4px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .common-field:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            }
+
+            .common-field.selected {
+                background-color: #d1ecf1;
+                border-color: var(--secondary-color);
+                border-width: 2px;
+            }
+
+        .match-option {
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+            .match-option:hover {
+                background-color: #e9ecef;
+            }
+
+            .match-option.selected {
+                background-color: #d1ecf1;
+                border-left: 4px solid var(--secondary-color);
+            }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress {
+            height: 20px;
+            border-radius: 10px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .performance-info {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 4px solid var(--performance-color);
+        }
+
+        .data-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 5px;
+        }
+
+        .id-conversion-info {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 8px;
+            margin-top: 5px;
+            font-size: 0.8rem;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 3px;
+        }
+
+        .grade-present {
+            background-color: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+
+        .grade-missing {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .filters-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* تحسينات للأداء والعرض على الجوال */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-number {
+                font-size: 1.5rem;
+            }
+
+            .table-container {
+                font-size: 0.8rem;
+            }
+
+            .common-field {
+                font-size: 0.75rem;
+                padding: 4px 10px;
+            }
+
+            .btn-lg {
+                padding: 6px 15px;
+                font-size: 0.9rem;
+            }
+
+            .card-header {
+                font-size: 0.9rem;
+                padding: 10px;
+            }
+        }
+
+        /* تأثيرات التحميل */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--secondary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* تحسينات للبيانات الكبيرة */
+        .virtual-table-row {
+            height: 40px;
+        }
+
+        .optimization-badge {
+            background-color: var(--performance-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 5px;
+        }
+
+        .optimization-tip {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .memory-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+
+        .filter-badge {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .filter-badge.active {
+                box-shadow: 0 0 0 2px white, 0 0 0 4px var(--secondary-color);
+            }
+
+        .auto-detect-section {
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        /* تحسينات جديدة */
+        .tests-count-cell {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .tests-count-4 {
+            background-color: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+
+        .tests-count-3 {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #2980b9;
+        }
+
+        .tests-count-2 {
+            background-color: rgba(241, 196, 15, 0.2);
+            color: #f39c12;
+        }
+
+        .tests-count-1 {
+            background-color: rgba(230, 126, 34, 0.2);
+            color: #e67e22;
+        }
+
+        .tests-count-0 {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .export-dropdown-menu {
+            min-width: 250px;
+            padding: 10px;
+        }
+
+        .column-sortable {
+            cursor: move;
+            user-select: none;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+            .column-sortable.dragging {
+                opacity: 0.5;
+                background-color: #e9ecef;
+            }
+
+        .export-columns-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        .export-preview {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .dropdown-item {
+            cursor: pointer;
+        }
+
+        .unmatched-grades-container {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-group-vertical {
+            width: 100%;
+        }
+
+            .btn-group-vertical .btn {
+                text-align: right;
+                margin-bottom: 5px;
+            }
+
+        .modal-content {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom: none;
+        }
+
+        .modal-footer {
+            border-top: none;
+            background-color: #f8f9fa;
+        }
+
+        .customize-columns-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+
+        .column-item {
+            padding: 10px;
+            margin-bottom: 5px;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .column-item:hover {
+                background-color: #f8f9fa;
+            }
+
+            .column-item.dragging {
+                opacity: 0.5;
+            }
+
+            .column-item .form-check {
+                margin-bottom: 0;
+                flex-grow: 1;
+            }
+
+            .column-item .handle {
+                color: #6c757d;
+                cursor: move;
+                padding: 0 10px;
+            }
+
+        /* تحسينات خيار إخفاء الدرجات */
+        .hide-grades-toggle {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #cce7ff;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            margin: 0 10px;
+        }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+            .toggle-slider:before {
+                position: absolute;
+                content: "";
+                height: 22px;
+                width: 22px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                transition: .4s;
+                border-radius: 50%;
+            }
+
+        input:checked + .toggle-slider {
+            background-color: #27ae60;
+        }
+
+            input:checked + .toggle-slider:before {
+                transform: translateX(30px);
+            }
+
+        .subject-name-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .arabic-badge {
+            background-color: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .english-badge {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: #2980b9;
+            border: 1px solid #2980b9;
+        }
+
+        .math-badge {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .science-badge {
+            background-color: rgba(155, 89, 182, 0.15);
+            color: #8e44ad;
+            border: 1px solid #8e44ad;
+        }
+
+        .empty-subject {
+            color: #95a5a6;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+
+        /* تخصيص الأعمدة في الجدول */
+        .grade-cell {
+            text-align: center;
+            vertical-align: middle;
+            position: relative;
+            min-height: 40px;
+        }
+
+        /* بهذه القواعد المحسنة: */
+        .grades-hidden .grade-cell .grade-value {
+            display: none !important;
+        }
+
+        .grades-hidden .grade-cell .subject-name-badge {
+            display: inline-block !important;
+        }
+
+        .grades-hidden .grade-cell .empty-subject {
+            display: inline-block !important;
+        }
+
+        .grade-cell .subject-name-badge {
+            display: none;
+        }
+
+        .grade-cell .empty-subject {
+            display: none;
+        }
+
+        .grade-cell .grade-value {
+            display: inline-block;
+        }
+
+        .grade-value {
+            font-weight: bold;
+        }
+
+        /* إضافات CSS للإحصائيات */
+        .text-pink {
+            color: #e91e63;
+        }
+
+        .text-blue {
+            color: #2196f3;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .table-bordered {
+            border: 1px solid #0280ff;
+        }
+
+            .table-bordered th,
+            .table-bordered td {
+                border: 1px solid #dee2e6;
+            }
+
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            border: 1px solid transparent;
+            border-radius: 5px 5px 0 0;
+        }
+
+            .nav-tabs .nav-link.active {
+                color: #3498db;
+                background-color: #e8f4fd;
+                border-color: #dee2e6 #dee2e6 #fff;
+            }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+            .stat-card h6 {
+                font-size: 0.9rem;
+                color: #6c757d;
+                margin-bottom: 10px;
+            }
+
+            .stat-card .number {
+                font-size: 1.8rem;
+                font-weight: bold;
+                color: #2c3e50;
+            }
+
+            .stat-card .label {
+                font-size: 0.8rem;
+                color: #95a5a6;
+            }
+        /* إضافة تنسيقات جديدة */
+        .grade-cell small {
+            font-size: 0.7rem;
+            color: #666;
+            margin-right: 2px;
+        }
+
+        .tests-count-partial {
+            background-color: rgba(155, 89, 182, 0.2);
+            color: #8e44ad;
+        }
+
+        /* تحديث تنسيق أزرار التصفية */
+        .filter-badge[data-filter="passed-all"] {
+            background-color: #27ae60;
+        }
+
+        .filter-badge[data-filter="partial-tests"] {
+            background-color: #f39c12;
+        }
+
+        .filter-badge[data-filter="no-tests"] {
+            background-color: #e74c3c;
+        }
+        /* إضافة هذه القواعد الجديدة */
+        .grade-value small {
+            font-size: 0.7rem;
+            color: #666;
+            margin-right: 2px;
+        }
+
+        .null-value {
+            color: #95a5a6;
+            font-style: italic;
+            background-color: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .empty-subject {
+            color: #95a5a6;
+            font-style: italic;
+            font-size: 0.8rem;
+            padding: 2px 6px;
+        }
+        /* إضافة CSS خاص بالبحث */
+        .search-suggestions {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .quick-search-btn {
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+            .quick-search-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+
+        .search-highlight {
+            background-color: #fff3cd;
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .search-result-count {
+            font-weight: bold;
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .search-loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+
+            .search-loading .spinner-border {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .recent-searches {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+        /* تحسينات لعرض الإحصائيات */
+        .smaller {
+            font-size: 0.75rem;
+        }
+
+        .table-borderless th,
+        .table-borderless td {
+            border: none !important;
+        }
+
+        .table-light {
+            background-color: #003b76 !important;
+        }
+
+        .progress-bar span {
+            text-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* تحسينات للعرض على الجوال */
+        @media (max-width: 768px) {
+            #genderPieChart {
+                width: 150px !important;
+                height: 150px !important;
+            }
+
+            .stats-number {
+                font-size: 1.4rem;
+            }
+        }
+        /* تنسيقات إعدادات الدرجات */
+        .grades-settings-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .subject-grade-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .max-grade-badge {
+            background-color: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 5px;
+        }
+
+        /* تحديث تنسيق العلامات في الجدول */
+        .grade-value {
+            font-weight: bold;
+            position: relative;
+        }
+
+        .grade-max {
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-right: 2px;
+        }
+
+        /* تحسينات لملفات الدرجات المتعددة */
+        .monthly-grades-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #6f42c1;
+        }
+
+        .grade-month-card {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .grade-month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .month-badge {
+            background-color: #6f42c1;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .grade-files-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .grade-file-item {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 200px;
+        }
+
+        .grade-file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-count-badge {
+            background-color: #17a2b8;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+        }
+
+        .add-month-btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .grades-summary {
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            border: 1px solid #cce7ff;
+        }
+
+        .subject-columns-preview {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .monthly-filters {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .month-toggle-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .month-toggle {
+            background-color: #e9ecef;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .month-toggle.active {
+                background-color: #3498db;
+                color: white;
+                border-color: #3498db;
+            }
+
+            .month-toggle.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .merged-subject-header {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .month-indicator {
+            font-size: 0.7rem;
+            color: #6c757d;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tooltip-month {
+            position: absolute;
+            background-color: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            z-index: 1000;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .merged-subject-header:hover .tooltip-month {
+            opacity: 1;
+        }
+
+        .combined-export-options {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .export-option-card {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .export-option-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+
+            .export-option-card.selected {
+                border-color: #3498db;
+                border-width: 2px;
+                background-color: #e8f4fd;
+            }
+
+        /* إضافة أو تأكيد وجود هذه الأنماط */
+        .month-upload-area {
+            min-height: 150px;
+            position: relative;
+        }
+
+        .remove-month-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+        }
+
+        .month-file-item {
+            margin-bottom: 5px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .remove-month-btn-container {
+            display: inline-block;
+        }
+
+        .remove-month-btn {
+            padding: 2px 8px;
+            font-size: 0.8rem;
+        }
+
+            .remove-month-btn:hover {
+                background-color: #dc3545;
+                color: white;
+            }
+
+        /* إضافة إلى قسم CSS الموجود */
+        .category-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-right: 5px;
+        }
+
+        .basic-badge {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .stats-badge {
+            background-color: #9b59b6;
+            color: white;
+        }
+
+        .subjects-badge {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .export-settings {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .column-category-filter {
+            margin-bottom: 10px;
+        }
+
+        .category-filter-btn {
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .column-group {
+            background-color: #f0f8ff;
+            border-left: 3px solid #3498db;
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+
+        .column-group-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        .other-badge {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .column-original-name {
+            font-size: 0.7rem;
+            color: #666;
+            margin-left: 5px;
+        }
+
+        .columns-statistics {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+            .columns-statistics span {
+                font-weight: bold;
+                color: #3498db;
+            }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- العنوان الرئيسي -->
+        <header class="header text-center">
+            <div class="container">
+                <h1><i class="fas fa-graduation-cap me-2"></i> نظام دمج بيانات الطلاب مع درجات متعددة</h1>
+                <p class="lead mb-0">يدعم رفع ملف طلاب رئيسي وملفات درجات متعددة لشهور مختلفة</p>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- قسم معلومات النظام -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="performance-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>المميزات الجديدة:</h6>
+                        <ul class="mb-0">
+                            <li><strong>ملف طلاب رئيسي:</strong> يحتوي على بيانات جميع الطلاب</li>
+                            <li><strong>ملفات درجات متعددة:</strong> يمكن رفع درجات شهرية متعددة</li>
+                            <li><strong>دمج تلقائي:</strong> يتم دمج جميع الدرجات مع بيانات الطلاب</li>
+                            <li><strong>تصدير شامل:</strong> ملف واحد يحتوي جميع الدرجات مع أسماء الشهور</li>
+                            <li><strong>طلاب بدون بيانات:</strong> تصدير الطلاب الذين ليسوا في الملف الرئيسي بشكل منفصل</li>
+                            <li><strong>فلترة حسب الشهر:</strong> عرض درجات شهر معين فقط</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم رفع الملف الرئيسي -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-users me-2"></i> الملف الرئيسي - بيانات الطلاب</span>
+                            <span class="badge bg-success" id="mainFileCountBadge">0 سجل</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">الملف الذي يحتوي على جميع بيانات الطلاب الأساسية:</p>
+                            <ul class="small">
+                                <li>يجب أن يحتوي على رقم الهوية أو رقم الطالب (للمطابقة)</li>
+                                <li>يمكن أن يحتوي على: الاسم، المنطقة، المدرسة، الصف، الجنس</li>
+                                <li>هذا الملف هو المرجع الأساسي لجميع الطلاب</li>
+                            </ul>
+
+                            <div class="file-upload-area" id="mainFileUploadArea">
+                                <div class="upload-icon">
+                                    <i class="fas fa-file-upload"></i>
+                                </div>
+                                <p>اسحب وأفلت ملف Excel هنا</p>
+                                <p>أو</p>
+                                <button class="btn btn-primary" id="mainFileButton">
+                                    <i class="fas fa-folder-open me-1"></i> اختر ملف الطلاب الرئيسي
+                                </button>
+                                <input type="file" id="mainFile" accept=".xlsx, .xls" hidden>
+                                <div class="file-name" id="mainFileName">لم يتم اختيار ملف</div>
+                            </div>
+
+                            <!-- معالج اختيار عمود الهوية -->
+                            <div class="column-selector" id="mainFileIdColumnSelector" style="display: none;">
+                                <h6 class="small"><i class="fas fa-columns me-2"></i>اختر عمود رقم الهوية/الطالب للمطابقة:</h6>
+                                <div id="mainFileIdOptions"></div>
+                            </div>
+
+                            <!-- عرض أعمدة الملف الرئيسي -->
+                            <div id="mainFileColumnsPreview" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم ملفات الدرجات الشهرية -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-file-excel me-2"></i> ملفات الدرجات الشهرية</span>
+                            <button class="btn btn-sm btn-success" id="addMonthButton">
+                                <i class="fas fa-plus me-1"></i> إضافة شهر جديد
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">أضف ملفات الدرجات للشهور المختلفة. يمكنك إضافة عدة أشهر:</p>
+
+                            <div class="monthly-grades-container" id="monthlyGradesContainer">
+                                <!-- سيتم إضافة ملفات الشهور هنا -->
+                                <div class="text-center text-muted" id="noMonthsMessage">
+                                    <i class="fas fa-calendar-alt fa-2x mb-2"></i><br>
+                                    لم يتم إضافة أي شهر بعد. اضغط على "إضافة شهر جديد"
+                                </div>
+                            </div>
+
+                            <!-- ملخص ملفات الدرجات -->
+                            <div class="grades-summary" id="gradesSummary" style="display: none;">
+                                <h6><i class="fas fa-chart-pie me-2"></i> ملخص ملفات الدرجات</h6>
+                                <div class="row mt-2" id="gradesSummaryContent">
+                                    <!-- سيتم ملئها تلقائياً -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات دمج البيانات -->
+            <div class="row mb-3" id="mergeSettingsSection" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-cogs me-2"></i> إعدادات دمج البيانات
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">طريقة تسمية أعمدة المواد:</label>
+                                        <select class="form-select" id="namingMethod">
+                                            <option value="month_prefix">اسم المادة + الشهر (عربي_يناير)</option>
+                                            <option value="month_suffix">الشهر + اسم المادة (يناير_عربي)</option>
+                                            <option value="month_only">اسم المادة فقط (يتم استبدال القيم)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">تضمين طلاب بدون درجات:</label>
+                                        <select class="form-select" id="includeWithoutGrades">
+                                            <option value="yes">نعم، مع وضع NULL في خانات الدرجات</option>
+                                            <option value="no">لا، عرض الطلاب الذين لديهم درجات فقط</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="autoDetectSubjects" checked>
+                                        <label class="form-check-label" for="autoDetectSubjects">
+                                            اكتشاف أعمدة المواد تلقائياً في جميع الملفات
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="validateMonthColumns" checked>
+                                        <label class="form-check-label" for="validateMonthColumns">
+                                            التحقق من تطابق أسماء أعمدة المواد بين الشهور
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط التقدم -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="progress-container" id="progressContainer" style="display: none;">
+                        <div class="progress-label">
+                            <span id="progressText">جاري المعالجة...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                                 role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div class="row mb-3">
+                <div class="col-12 text-center">
+                    <button class="btn btn-success btn-lg" id="mergeButton" disabled>
+                        <i class="fas fa-merge me-2"></i> دمج جميع البيانات
+                    </button>
+                    <button class="btn btn-secondary btn-lg mx-2" id="resetButton">
+                        <i class="fas fa-redo me-2"></i> إعادة تعيين
+                    </button>
+                    <button class="btn btn-info btn-lg" id="previewMergeButton" disabled>
+                        <i class="fas fa-eye me-2"></i> معاينة الدمج
+                    </button>
+                </div>
+            </div>
+
+            <!-- رسائل التنبيه -->
+            <div id="alertContainer"></div>
+
+            <!-- قسم النتائج المدمجة -->
+            <div class="row" id="mergedResultsSection" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-table me-2"></i> البيانات المدمجة للطلاب مع جميع الشهور
+                                <span class="badge bg-info ms-2" id="mergeSummaryBadge"></span>
+                            </span>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-primary btn-sm me-2 dropdown-toggle"
+                                        id="exportMergedDropdownButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-file-excel me-1"></i> تصدير البيانات المدمجة
+                                </button>
+                                <ul class="dropdown-menu export-dropdown-menu" aria-labelledby="exportMergedDropdownButton">
+                                    <li><h6 class="dropdown-header"><i class="fas fa-download me-2"></i>خيارات التصدير</h6></li>
+                                    <li><a class="dropdown-item" href="#" id="exportMergedAll"><i class="fas fa-file-export me-2"></i>تصدير جميع البيانات المدمجة</a></li>
+                                    <li><a class="dropdown-item" href="#" id="exportStudentsWithoutMain"><i class="fas fa-user-times me-2"></i>تصدير الطلاب غير الموجودين في الملف الرئيسي</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" id="exportByMonth"><i class="fas fa-calendar-alt me-2"></i>تصدير حسب الشهر</a></li>
+                                    <li><a class="dropdown-item" href="#" id="exportCustomMonths"><i class="fas fa-cogs me-2"></i>تخصيص الشهور المصدرة</a></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" id="customizeExportColumns">
+                                            <i class="fas fa-cog me-2"></i>تخصيص الأعمدة المصدرة
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <!-- فلترة حسب الشهر -->
+                                <div class="monthly-filters" id="monthlyFilters" style="display: none;">
+                                    <h6 class="small mb-2"><i class="fas fa-filter me-2"></i>عرض شهر محدد:</h6>
+                                    <div class="month-toggle-group" id="monthToggleGroup">
+                                        <!-- سيتم إضافة أزرار الشهور هنا -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-container">
+                                <table class="table table-striped table-hover mb-0" id="mergedResultsTable">
+                                    <thead>
+                                        <tr id="mergedResultsHeader">
+                                            <!-- سيتم تعبئة الرأس تلقائياً -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mergedResultsBody">
+                                        <!-- سيتم ملء البيانات هنا -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الفوتر -->
+        <footer class="footer">
+            <div class="container">
+                <p class="mb-1">نظام دمج بيانات الطلاب مع درجات متعددة &copy; <span id="currentYear"></span></p>
+                <p class="small mb-0">يدعم دمج ملفات درجات متعددة | فلترة حسب الشهر | تصدير شامل</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ========== المتغيرات الرئيسية ==========
+        let mainFileData = null;
+        let mainFileColumns = [];
+        let selectedMainIdColumn = null;
+
+        // بيانات ملفات الدرجات الشهرية
+        let monthlyGrades = []; // مصفوفة تحتوي على بيانات جميع الشهور
+        let currentMonthIndex = 0;
+
+        // البيانات المدمجة
+        let mergedAllData = [];
+        let studentsWithoutMainFile = [];
+
+        // ========== عناصر الواجهة ==========
+        const mainFileInput = document.getElementById('mainFile');
+        const mainFileButton = document.getElementById('mainFileButton');
+        const mainFileUploadArea = document.getElementById('mainFileUploadArea');
+        const mainFileName = document.getElementById('mainFileName');
+        const mainFileIdColumnSelector = document.getElementById('mainFileIdColumnSelector');
+        const mainFileIdOptions = document.getElementById('mainFileIdOptions');
+        const mainFileColumnsPreview = document.getElementById('mainFileColumnsPreview');
+        const mainFileCountBadge = document.getElementById('mainFileCountBadge');
+
+        const addMonthButton = document.getElementById('addMonthButton');
+        const monthlyGradesContainer = document.getElementById('monthlyGradesContainer');
+        const noMonthsMessage = document.getElementById('noMonthsMessage');
+        const gradesSummary = document.getElementById('gradesSummary');
+        const gradesSummaryContent = document.getElementById('gradesSummaryContent');
+
+        const mergeSettingsSection = document.getElementById('mergeSettingsSection');
+        const mergeButton = document.getElementById('mergeButton');
+        const resetButton = document.getElementById('resetButton');
+        const previewMergeButton = document.getElementById('previewMergeButton');
+
+        const mergedResultsSection = document.getElementById('mergedResultsSection');
+        const mergedResultsTable = document.getElementById('mergedResultsTable');
+        const mergedResultsHeader = document.getElementById('mergedResultsHeader');
+        const mergedResultsBody = document.getElementById('mergedResultsBody');
+        const mergeSummaryBadge = document.getElementById('mergeSummaryBadge');
+        const monthlyFilters = document.getElementById('monthlyFilters');
+        const monthToggleGroup = document.getElementById('monthToggleGroup');
+
+        const exportMergedDropdownButton = document.getElementById('exportMergedDropdownButton');
+        const exportMergedAll = document.getElementById('exportMergedAll');
+        const exportStudentsWithoutMain = document.getElementById('exportStudentsWithoutMain');
+        const exportByMonth = document.getElementById('exportByMonth');
+        const exportCustomMonths = document.getElementById('exportCustomMonths');
+
+        const customizeExportColumns = document.getElementById('customizeExportColumns');
+        
+
+        const alertContainer = document.getElementById('alertContainer');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const progressPercent = document.getElementById('progressPercent');
+
+        // إعدادات الدمج
+        const namingMethod = document.getElementById('namingMethod');
+        const includeWithoutGrades = document.getElementById('includeWithoutGrades');
+        const autoDetectSubjects = document.getElementById('autoDetectSubjects');
+        const validateMonthColumns = document.getElementById('validateMonthColumns');
+
+        // ========== مصفوفات شهرية جاهزة ==========
+        const monthNames = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        const arabicMonthNames = [
+            'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+            'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'
+        ];
+
+        // ========== دوال إدارة الملف الرئيسي ==========
+
+        // إعداد أحداث الملف الرئيسي
+        mainFileButton.addEventListener('click', () => mainFileInput.click());
+        setupDragAndDrop(mainFileUploadArea, mainFileInput, mainFileName);
+        mainFileInput.addEventListener('change', (e) => handleMainFileSelect(e));
+        customizeExportColumns.addEventListener('click', showCustomizeColumnsModal);
+
+        function handleMainFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 50 * 1024 * 1024) {
+                showAlert('warning', 'ملف كبير', 'الملف كبير جداً وقد يستغرق وقتاً في المعالجة.');
+            }
+
+            const validExtensions = ['.xlsx', '.xls'];
+            const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+            if (!validExtensions.includes(fileExtension)) {
+                showAlert('danger', 'خطأ في صيغة الملف', 'يرجى اختيار ملف Excel بصيغة .xlsx أو .xls');
+                return;
+            }
+
+            mainFileName.textContent = file.name;
+            mainFileName.style.color = '#27ae60';
+
+            readMainExcelFile(file);
+        }
+
+        function displayOverallStats(data) {
+            const stats = {
+                totalStudents: data.length,
+                completedAll: 0,
+                partialComplete: 0,
+                noGrades: 0,
+                totalMonths: monthlyGrades.length
+            };
+
+            data.forEach(student => {
+                const status = determineStudentStatus(student.monthStats || {
+                    totalMonths: monthlyGrades.length,
+                    completedMonths: 0,
+                    completedSubjects: 0,
+                    totalSubjects: monthlyGrades.length * 4
+                });
+
+                if (status.status === 'مكتمل') stats.completedAll++;
+                else if (status.status === 'بدون درجات') stats.noGrades++;
+                else stats.partialComplete++;
+            });
+
+            // إضافة HTML للإحصائيات
+            const statsHtml = `
+        <div class="row mb-3" id="overallStats">
+            <div class="col-md-3">
+                <div class="stats-card blue">
+                    <div class="stats-number">${stats.totalStudents}</div>
+                    <div class="stats-label">إجمالي الطلاب</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card green">
+                    <div class="stats-number">${stats.completedAll}</div>
+                    <div class="stats-label">مكتملين جميع الأشهر</div>
+                    <small>${stats.totalStudents > 0 ? Math.round((stats.completedAll / stats.totalStudents) * 100) : 0}%</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card orange">
+                    <div class="stats-number">${stats.partialComplete}</div>
+                    <div class="stats-label">ناقصين جزئيًا</div>
+                    <small>${stats.totalStudents > 0 ? Math.round((stats.partialComplete / stats.totalStudents) * 100) : 0}%</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card red">
+                    <div class="stats-number">${stats.noGrades}</div>
+                    <div class="stats-label">بدون درجات</div>
+                    <small>${stats.totalStudents > 0 ? Math.round((stats.noGrades / stats.totalStudents) * 100) : 0}%</small>
+                </div>
+            </div>
+        </div>
+    `;
+
+            // إضافة الإحصائيات قبل جدول النتائج
+            const resultsSection = document.getElementById('mergedResultsSection');
+            if (!document.getElementById('overallStats')) {
+                resultsSection.insertAdjacentHTML('afterbegin', statsHtml);
+            }
+        }
+        function readMainExcelFile(file) {
+            showProgress('جاري تحميل الملف الرئيسي...', 0);
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+
+                    showProgress('جاري تحليل بيانات الطلاب...', 30);
+
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    mainFileData = jsonData;
+                    mainFileColumns = Object.keys(jsonData[0] || {});
+
+                    showProgress('جاري استخراج الأعمدة...', 60);
+
+                    mainFileCountBadge.textContent = `${formatNumber(jsonData.length)} طالب`;
+                    showAlert('success', 'تم تحميل الملف الرئيسي',
+                        `تم تحميل ${formatNumber(jsonData.length)} طالب و ${mainFileColumns.length} عمود`);
+
+                    displayMainFileColumnsPreview();
+                    displayMainIdColumnOptions();
+                    mainFileIdColumnSelector.style.display = 'block';
+                    autoDetectMainIdColumn();
+
+                    // تفعيل إضافة الشهور
+                    addMonthButton.disabled = false;
+
+                    showProgress('تم التحميل بنجاح', 100);
+                    setTimeout(() => hideProgress(), 1000);
+
+                } catch (error) {
+                    console.error('خطأ في قراءة الملف:', error);
+                    showAlert('danger', 'خطأ في قراءة الملف', 'تعذر قراءة ملف Excel.');
+                    hideProgress();
+                }
+            };
+
+            reader.onerror = function () {
+                showAlert('danger', 'خطأ في قراءة الملف', 'تعذر قراءة ملف Excel.');
+                hideProgress();
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function displayMainFileColumnsPreview() {
+            mainFileColumnsPreview.innerHTML = `
+                    <h6 class="small"><i class="fas fa-columns me-2"></i>أعمدة الملف الرئيسي (${mainFileColumns.length} عمود):</h6>
+                    <div class="mt-2">
+                        ${mainFileColumns.slice(0, 15).map(col => `
+                            <span class="common-field">
+                                ${col}
+                            </span>
+                        `).join('')}
+                        ${mainFileColumns.length > 15 ?
+                    `<span class="common-field">و ${mainFileColumns.length - 15} أعمدة أخرى...</span>` : ''}
+                    </div>
+                `;
+            mainFileColumnsPreview.style.display = 'block';
+        }
+
+        function displayMainIdColumnOptions() {
+            mainFileIdOptions.innerHTML = '';
+
+            const possibleIdColumnNames = [
+                'رقم هوية الطالب', 'رقم_هوية_الطالب', 'رقم الهوية', 'رقم_الهوية',
+                'رقم الطالب', 'رقم_الطالب', 'student_id', 'student id', 'id',
+                'الرقم الوطني', 'national id', 'رقم', 'number'
+            ];
+
+            mainFileColumns.slice(0, 15).forEach(col => {
+                const isPossibleId = possibleIdColumnNames.some(name =>
+                    col.toLowerCase().replace(/[-\s_]/g, ' ').includes(name.toLowerCase().replace(/[-\s_]/g, ' '))
+                );
+
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'match-option';
+                if (isPossibleId) {
+                    optionDiv.innerHTML = `<span class="match-badge">مطابقة محتملة</span>`;
+                }
+
+                optionDiv.innerHTML += `<strong>${col}</strong>`;
+
+                // عرض عينة من البيانات
+                const sampleData = getColumnSampleMain(col);
+                if (sampleData && sampleData !== 'لا توجد بيانات') {
+                    optionDiv.innerHTML += `<div class="text-muted small mt-1">مثال: ${sampleData}</div>`;
+                }
+
+                optionDiv.addEventListener('click', () => {
+                    const allOptions = mainFileIdOptions.querySelectorAll('.match-option');
+                    allOptions.forEach(opt => opt.classList.remove('selected'));
+                    optionDiv.classList.add('selected');
+                    selectedMainIdColumn = col;
+
+                    showAlert('info', 'تم اختيار عمود المطابقة',
+                        `سيتم استخدام "${col}" لمطابقة بيانات الطلاب مع الدرجات`);
+                    checkIfReadyToMerge();
+                });
+
+                mainFileIdOptions.appendChild(optionDiv);
+
+                if (isPossibleId && !selectedMainIdColumn) {
+                    optionDiv.click();
+                }
+            });
+
+            if (mainFileColumns.length > 15) {
+                const moreDiv = document.createElement('div');
+                moreDiv.className = 'text-center text-muted small mt-2';
+                moreDiv.textContent = `و ${mainFileColumns.length - 15} أعمدة أخرى...`;
+                mainFileIdOptions.appendChild(moreDiv);
+            }
+        }
+
+        function getColumnSampleMain(columnName) {
+            if (!mainFileData || mainFileData.length === 0) return null;
+
+            for (let i = 0; i < Math.min(3, mainFileData.length); i++) {
+                if (mainFileData[i][columnName] !== undefined &&
+                    mainFileData[i][columnName] !== null &&
+                    mainFileData[i][columnName] !== '') {
+                    let value = String(mainFileData[i][columnName]);
+                    if (value.length > 20) {
+                        value = value.substring(0, 20) + '...';
+                    }
+                    return value;
+                }
+            }
+            return 'لا توجد بيانات';
+        }
+
+        function autoDetectMainIdColumn() {
+            const possibleIdColumnNames = [
+                'رقم هوية الطالب', 'رقم_هوية_الطالب', 'رقم الهوية', 'رقم_الهوية',
+                'رقم الطالب', 'رقم_الطالب', 'student_id', 'student id', 'id'
+            ];
+
+            for (const column of mainFileColumns) {
+                const colLower = column.toLowerCase().replace(/[-\s_]/g, ' ');
+
+                for (const possibleName of possibleIdColumnNames) {
+                    const possibleNameLower = possibleName.toLowerCase().replace(/[-\s_]/g, ' ');
+
+                    if (colLower.includes(possibleNameLower) || possibleNameLower.includes(colLower)) {
+                        setTimeout(() => {
+                            const optionDivs = mainFileIdOptions.querySelectorAll('.match-option');
+                            for (const div of optionDivs) {
+                                if (div.textContent.includes(column)) {
+                                    div.click();
+                                    break;
+                                }
+                            }
+                        }, 100);
+                        return;
+                    }
+                }
+            }
+        }
+
+        // ========== دوال إدارة ملفات الدرجات الشهرية ==========
+
+        addMonthButton.addEventListener('click', addNewMonth);
+
+        // ========== تعديل HTML لزر الحذف في دالة addNewMonth ==========
+        function addNewMonth() {
+            if (!mainFileData) {
+                showAlert('warning', 'تحميل الملف الرئيسي أولاً', 'يرجى تحميل الملف الرئيسي أولاً قبل إضافة ملفات الدرجات');
+                return;
+            }
+
+            currentMonthIndex++;
+            const monthId = `month_${currentMonthIndex}`;
+            const monthNumber = currentMonthIndex;
+
+            const monthCard = document.createElement('div');
+            monthCard.className = 'grade-month-card';
+            monthCard.id = monthId;
+
+            const monthName = monthNumber <= 12 ? monthNames[monthNumber - 1] : `شهر ${monthNumber}`;
+
+            monthCard.innerHTML = `
+        <div class="grade-month-header">
+            <div>
+                <span class="month-badge">${monthName}</span>
+                <small class="text-muted ms-2">(الشهر ${monthNumber})</small>
+            </div>
+            <div>
+                <!-- تعديل زر الحذف ليكون داخل div واضح -->
+                <div class="remove-month-btn-container">
+                    <button class="btn btn-sm btn-outline-danger remove-month-btn" 
+                            data-month-id="${monthId}" 
+                            title="حذف هذا الشهر">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="file-upload-area month-upload-area" id="${monthId}_upload">
+            <div class="upload-icon">
+                <i class="fas fa-file-upload"></i>
+            </div>
+            <p>اسحب وأفلت ملف درجات ${monthName} هنا</p>
+            <p>أو</p>
+            <button class="btn btn-primary btn-sm month-file-btn" data-month-id="${monthId}">
+                <i class="fas fa-folder-open me-1"></i> اختر ملف
+            </button>
+            <input type="file" class="month-file-input" id="${monthId}_file" 
+                   data-month-id="${monthId}" accept=".xlsx, .xls" hidden>
+            <div class="file-name" id="${monthId}_filename">لم يتم اختيار ملف</div>
+        </div>
+        <div class="subject-columns-preview" id="${monthId}_columns" style="display: none;"></div>
+        <div class="column-selector" id="${monthId}_id_selector" style="display: none;">
+            <h6 class="small"><i class="fas fa-columns me-2"></i>اختر عمود رقم الهوية في هذا الملف:</h6>
+            <div id="${monthId}_id_options"></div>
+            <div class="id-conversion-info small mt-2">
+                <i class="fas fa-info-circle me-1"></i>سيتم تحويل جميع قيم الهوية إلى أرقام قبل المقارنة
+            </div>
+        </div>
+    `;
+
+            monthlyGradesContainer.insertBefore(monthCard, noMonthsMessage);
+            noMonthsMessage.style.display = 'none';
+
+            // إعداد أحداث لهذا الشهر
+            setupMonthEvents(monthId, monthName, monthNumber);
+        }
+
+        function setupMonthEvents(monthId, monthName, monthNumber) {
+            const uploadArea = document.getElementById(`${monthId}_upload`);
+            const fileInput = document.getElementById(`${monthId}_file`);
+            const fileBtn = uploadArea.querySelector('.month-file-btn');
+
+            fileBtn.addEventListener('click', () => fileInput.click());
+            setupDragAndDrop(uploadArea, fileInput, document.getElementById(`${monthId}_filename`));
+
+            fileInput.addEventListener('change', (e) => {
+                handleMonthFileSelect(e, monthId, monthName, monthNumber);
+            });
+
+            // الحل: استخدام event delegation بدلاً من البحث عن زر محدد
+            uploadArea.addEventListener('click', function (e) {
+                if (e.target.classList.contains('remove-month-btn') ||
+                    e.target.closest('.remove-month-btn')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const btn = e.target.classList.contains('remove-month-btn') ?
+                        e.target : e.target.closest('.remove-month-btn');
+                    const monthIdToRemove = btn.getAttribute('data-month-id');
+                    removeMonth(monthIdToRemove);
+                }
+            });
+
+            // إضافة بيانات فارغة لهذا الشهر
+            monthlyGrades.push({
+                id: monthId,
+                name: monthName,
+                number: monthNumber,
+                data: null,
+                columns: [],
+                idColumn: null,
+                subjectColumns: {},
+                fileName: ''
+            });
+        }
+
+        // ========== تحديث دالة handleMonthFileSelect ==========
+        function handleMonthFileSelect(event, monthId, monthName, monthNumber) {
+            const file = event.target.files[0];
+            const fileNameElement = document.getElementById(`${monthId}_filename`);
+
+            if (!file) return;
+
+            fileNameElement.textContent = file.name;
+            fileNameElement.style.color = '#27ae60';
+
+            readMonthExcelFile(file, monthId, monthName, monthNumber);
+        }
+
+
+        function readMonthExcelFile(file, monthId, monthName, monthNumber) {
+            showProgress(`جاري تحميل ملف ${monthName}...`, 0);
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+
+                    showProgress(`جاري تحليل بيانات ${monthName}...`, 30);
+
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    const columns = Object.keys(jsonData[0] || {});
+
+                    // تحديث بيانات هذا الشهر
+                    const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                    if (monthIndex !== -1) {
+                        monthlyGrades[monthIndex].data = jsonData;
+                        monthlyGrades[monthIndex].columns = columns;
+                        monthlyGrades[monthIndex].fileName = file.name;
+
+                        showProgress(`جاري اكتشاف أعمدة ${monthName}...`, 60);
+
+                        // عرض أعمدة الملف
+                        displayMonthColumns(monthId, columns);
+
+                        // عرض خيارات اختيار عمود الهوية
+                        displayMonthIdOptions(monthId, columns);
+
+                        // اكتشاف أعمدة المواد تلقائياً إذا كان الخيار مفعلاً
+                        if (autoDetectSubjects.checked) {
+                            detectMonthSubjects(monthId, columns);
+                        }
+
+                        // تحديث الملخص
+                        updateGradesSummary();
+
+                        showAlert('success', `تم تحميل ${monthName}`,
+                            `تم تحميل ${formatNumber(jsonData.length)} سجل و ${columns.length} عمود`);
+                    }
+
+                    showProgress('تم التحميل بنجاح', 100);
+                    setTimeout(() => hideProgress(), 1000);
+                    checkIfReadyToMerge();
+
+                } catch (error) {
+                    console.error('خطأ في قراءة الملف:', error);
+                    showAlert('danger', 'خطأ في قراءة الملف', `تعذر قراءة ملف ${monthName}`);
+                    hideProgress();
+                }
+            };
+
+            reader.onerror = function () {
+                showAlert('danger', 'خطأ في قراءة الملف', `تعذر قراءة ملف ${monthName}`);
+                hideProgress();
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function displayMonthColumns(monthId, columns) {
+            const container = document.getElementById(`${monthId}_columns`);
+            container.innerHTML = `
+                    <h6 class="small"><i class="fas fa-columns me-2"></i>أعمدة الملف:</h6>
+                    <div class="mt-2">
+                        ${columns.slice(0, 10).map(col => `
+                            <span class="common-field" style="font-size: 0.75rem;">
+                                ${col}
+                            </span>
+                        `).join('')}
+                        ${columns.length > 10 ?
+                    `<span class="common-field" style="font-size: 0.75rem;">
+                                و ${columns.length - 10} أعمدة أخرى...
+                            </span>` : ''}
+                    </div>
+                `;
+            container.style.display = 'block';
+        }
+
+        // ========== تعديل دالة displayMonthIdOptions ==========
+        function displayMonthIdOptions(monthId, columns) {
+            const container = document.getElementById(`${monthId}_id_options`);
+            container.innerHTML = '';
+
+            const possibleIdColumnNames = [
+                'رقم هوية الطالب', 'رقم_هوية_الطالب', 'رقم الهوية', 'رقم_الهوية',
+                'رقم الطالب', 'رقم_الطالب', 'student_id', 'student id', 'id',
+                'ID', 'رقم', 'number', 'الرقم', 'الرقم الوطني', 'national_id'
+            ];
+
+            // فرز الأعمدة، الأعمدة المحتملة أولاً
+            const sortedColumns = columns.sort((a, b) => {
+                const aIsPossible = possibleIdColumnNames.some(name =>
+                    a.toLowerCase().replace(/[-\s_]/g, ' ').includes(name.toLowerCase().replace(/[-\s_]/g, ' '))
+                );
+                const bIsPossible = possibleIdColumnNames.some(name =>
+                    b.toLowerCase().replace(/[-\s_]/g, ' ').includes(name.toLowerCase().replace(/[-\s_]/g, ' '))
+                );
+                return (bIsPossible ? 1 : 0) - (aIsPossible ? 1 : 0);
+            });
+
+            // إضافة خيار "اختر تلقائياً"
+            const autoOption = document.createElement('div');
+            autoOption.className = 'match-option selected';
+            autoOption.style.fontSize = '0.8rem';
+            autoOption.style.backgroundColor = '#e8f4fd';
+            autoOption.innerHTML = `
+        <span class="match-badge" style="font-size: 0.7rem; background-color: #17a2b8;">تلقائي</span>
+        <strong>اكتشاف تلقائي</strong>
+        <div class="text-muted small mt-1">سيختار النظام أفضل عمود للمطابقة</div>
+    `;
+
+            autoOption.addEventListener('click', () => {
+                const allOptions = container.querySelectorAll('.match-option');
+                allOptions.forEach(opt => opt.classList.remove('selected'));
+                autoOption.classList.add('selected');
+
+                // اكتشاف أفضل عمود تلقائياً
+                const bestColumn = autoDetectMonthIdColumn(columns);
+                const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                if (monthIndex !== -1) {
+                    monthlyGrades[monthIndex].idColumn = bestColumn;
+                }
+
+                showAlert('info', 'اكتشاف تلقائي',
+                    `لشهر ${monthlyGrades[monthIndex].name}: تم اختيار "${bestColumn}" تلقائياً`);
+                checkIfReadyToMerge();
+            });
+
+            container.appendChild(autoOption);
+
+            // إضافة خيارات الأعمدة
+            sortedColumns.slice(0, 15).forEach(col => {
+                const isPossibleId = possibleIdColumnNames.some(name =>
+                    col.toLowerCase().replace(/[-\s_]/g, ' ').includes(name.toLowerCase().replace(/[-\s_]/g, ' '))
+                );
+
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'match-option';
+                optionDiv.style.fontSize = '0.8rem';
+
+                if (isPossibleId) {
+                    optionDiv.innerHTML = `<span class="match-badge" style="font-size: 0.7rem;">مطابقة</span>`;
+                }
+
+                optionDiv.innerHTML += `<strong>${col}</strong>`;
+
+                // عرض عينة من البيانات
+                const sampleData = getMonthColumnSample(col, monthId);
+                if (sampleData && sampleData !== 'لا توجد بيانات') {
+                    optionDiv.innerHTML += `<div class="text-muted small mt-1">مثال: ${sampleData}</div>`;
+                }
+
+                optionDiv.addEventListener('click', () => {
+                    const allOptions = container.querySelectorAll('.match-option');
+                    allOptions.forEach(opt => opt.classList.remove('selected'));
+                    optionDiv.classList.add('selected');
+
+                    const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                    if (monthIndex !== -1) {
+                        monthlyGrades[monthIndex].idColumn = col;
+
+                        // تخزين القيمة المحددة في localStorage
+                        localStorage.setItem(`month_${monthId}_idColumn`, col);
+                    }
+
+                    showAlert('info', 'تم اختيار عمود الهوية',
+                        `لشهر ${monthlyGrades[monthIndex].name}: ${col}`);
+                    checkIfReadyToMerge();
+                });
+
+                container.appendChild(optionDiv);
+            });
+
+            document.getElementById(`${monthId}_id_selector`).style.display = 'block';
+
+            // محاولة استعادة التحديد السابق من localStorage
+            setTimeout(() => {
+                const savedColumn = localStorage.getItem(`month_${monthId}_idColumn`);
+                if (savedColumn) {
+                    const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                    if (monthIndex !== -1) {
+                        monthlyGrades[monthIndex].idColumn = savedColumn;
+                        const optionDivs = container.querySelectorAll('.match-option');
+                        optionDivs.forEach(div => {
+                            if (div.textContent.includes(savedColumn)) {
+                                div.classList.add('selected');
+                                autoOption.classList.remove('selected');
+                            }
+                        });
+                    }
+                } else {
+                    // إذا لم يكن هناك حفظ سابق، محاولة التحديد التلقائي
+                    autoDetectAndSelectMonthId(monthId, columns, container);
+                }
+            }, 100);
+        }
+        // ========== دالة للاكتشاف التلقائي ==========
+        function autoDetectMonthIdColumn(columns) {
+            const possibleIdColumnNames = [
+                'رقم هوية الطالب', 'رقم_هوية_الطالب', 'رقم الهوية', 'رقم_الهوية',
+                'رقم الطالب', 'رقم_الطالب', 'student_id', 'student id', 'id'
+            ];
+
+            // المحاولة الأولى: البحث عن تطابق تام
+            for (const column of columns) {
+                const colLower = column.toLowerCase().replace(/[-\s_]/g, '');
+                for (const possibleName of possibleIdColumnNames) {
+                    const nameLower = possibleName.toLowerCase().replace(/[-\s_]/g, '');
+                    if (colLower === nameLower) {
+                        return column;
+                    }
+                }
+            }
+
+            // المحاولة الثانية: البحث عن تطابق جزئي
+            for (const column of columns) {
+                const colLower = column.toLowerCase().replace(/[-\s_]/g, '');
+                for (const possibleName of possibleIdColumnNames) {
+                    const nameLower = possibleName.toLowerCase().replace(/[-\s_]/g, '');
+                    if (colLower.includes(nameLower) || nameLower.includes(colLower)) {
+                        return column;
+                    }
+                }
+            }
+
+            // المحاولة الثالثة: البحث عن عمود به أرقام
+            for (const column of columns) {
+                const colLower = column.toLowerCase();
+                if (colLower.includes('رقم') || colLower.includes('id') || colLower.includes('number')) {
+                    return column;
+                }
+            }
+
+            // إذا لم يتم العثور على شيء، العودة للعمود الأول
+            return columns[0] || '';
+        }
+
+        // ========== دالة مساعدة لاستخراج عينة من عمود ==========
+        function getMonthColumnSample(columnName, monthId) {
+            const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+            if (monthIndex === -1 || !monthlyGrades[monthIndex].data) return null;
+
+            const data = monthlyGrades[monthIndex].data;
+            if (!data || data.length === 0) return null;
+
+            for (let i = 0; i < Math.min(3, data.length); i++) {
+                if (data[i][columnName] !== undefined &&
+                    data[i][columnName] !== null &&
+                    data[i][columnName] !== '') {
+                    let value = String(data[i][columnName]);
+                    if (value.length > 15) {
+                        value = value.substring(0, 15) + '...';
+                    }
+                    return value;
+                }
+            }
+            return 'لا توجد بيانات';
+        }
+
+        // ========== دالة الاكتشاف التلقائي لعمود الهوية ==========
+        function autoDetectAndSelectMonthId(monthId, columns, container) {
+            const possibleIdColumnNames = [
+                'رقم هوية الطالب', 'رقم_هوية_الطالب', 'رقم الهوية', 'رقم_الهوية',
+                'رقم الطالب', 'رقم_الطالب', 'student_id', 'student id', 'id',
+                'ID', 'رقم', 'number', 'الرقم'
+            ];
+
+            let bestColumn = null;
+            let bestScore = 0;
+
+            for (const column of columns) {
+                const colLower = column.toLowerCase().replace(/[-\s_]/g, '');
+                let score = 0;
+
+                for (const possibleName of possibleIdColumnNames) {
+                    const nameLower = possibleName.toLowerCase().replace(/[-\s_]/g, '');
+                    if (colLower === nameLower) {
+                        score += 100; // تطابق تام
+                        break;
+                    } else if (colLower.includes(nameLower) || nameLower.includes(colLower)) {
+                        score += 80; // تطابق جزئي
+                        break;
+                    }
+                }
+
+                // تحقق من محتوى العمود (هل يحتوي على أرقام؟)
+                const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                if (monthIndex !== -1 && monthlyGrades[monthIndex].data) {
+                    const data = monthlyGrades[monthIndex].data;
+                    let numericCount = 0;
+                    let sampleCount = Math.min(10, data.length);
+
+                    for (let i = 0; i < sampleCount; i++) {
+                        const value = data[i][column];
+                        if (value !== undefined && value !== null && value !== '') {
+                            const num = convertToNumber(value);
+                            if (num !== null) numericCount++;
+                        }
+                    }
+
+                    if (sampleCount > 0) {
+                        score += (numericCount / sampleCount) * 50;
+                    }
+                }
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestColumn = column;
+                }
+            }
+
+            if (bestColumn && bestScore > 50) {
+                const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                if (monthIndex !== -1) {
+                    monthlyGrades[monthIndex].idColumn = bestColumn;
+
+                    const optionDivs = container.querySelectorAll('.match-option');
+                    optionDivs.forEach(div => {
+                        if (div.textContent.includes(bestColumn)) {
+                            div.classList.add('selected');
+                            // إزالة التحديد من خيار "تلقائي"
+                            const autoOption = container.querySelector('.match-option.selected');
+                            if (autoOption && autoOption !== div) {
+                                autoOption.classList.remove('selected');
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+
+        function detectMonthSubjects(monthId, columns) {
+            const subjectPatterns = {
+                arabic: ['عربي', 'اللغة العربية', 'العربية', 'لغة عربية', 'arabic'],
+                english: ['انجليزي', 'اللغة الانجليزية', 'الإنجليزية', 'لغة انجليزية', 'english'],
+                math: ['رياضيات', 'الرياضيات', 'رياضيه', 'حساب', 'math'],
+                science: ['علوم', 'العلوم', 'علم', 'مادة العلوم', 'science']
+            };
+
+            const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+            if (monthIndex === -1) return;
+
+            monthlyGrades[monthIndex].subjectColumns = {};
+
+            for (const [subject, patterns] of Object.entries(subjectPatterns)) {
+                for (const column of columns) {
+                    const colLower = column.toLowerCase().replace(/[-\s_]/g, '');
+                    for (const pattern of patterns) {
+                        const patternLower = pattern.toLowerCase().replace(/[-\s_]/g, '');
+                        if (colLower.includes(patternLower) || patternLower.includes(colLower)) {
+                            monthlyGrades[monthIndex].subjectColumns[subject] = column;
+                            break;
+                        }
+                    }
+                    if (monthlyGrades[monthIndex].subjectColumns[subject]) break;
+                }
+            }
+
+            // عرض الأعمدة المكتشفة
+            const subjectsContainer = document.getElementById(`${monthId}_columns`);
+            if (Object.keys(monthlyGrades[monthIndex].subjectColumns).length > 0) {
+                let subjectsHtml = `<div class="mt-2"><h6 class="small"><i class="fas fa-book me-2"></i>أعمدة المواد المكتشفة:</h6>`;
+                for (const [subject, column] of Object.entries(monthlyGrades[monthIndex].subjectColumns)) {
+                    const color = subject === 'arabic' ? '#27ae60' :
+                        subject === 'english' ? '#3498db' :
+                            subject === 'math' ? '#e74c3c' : '#9b59b6';
+                    subjectsHtml += `
+                            <div class="small mb-1">
+                                <span class="badge" style="background-color: ${color}; font-size: 0.7rem;">
+                                    ${subject}
+                                </span>
+                                <span class="ms-2">${column}</span>
+                            </div>
+                        `;
+                }
+                subjectsHtml += `</div>`;
+                subjectsContainer.innerHTML += subjectsHtml;
+            }
+        }
+
+        function removeMonth(monthId) {
+            if (!confirm(`هل أنت متأكد من حذف هذا الشهر؟ سيتم حذف جميع بياناته.`)) {
+                return;
+            }
+
+            const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+            if (monthIndex !== -1) {
+                // حذف من localStorage
+                localStorage.removeItem(`month_${monthId}_idColumn`);
+                monthlyGrades.splice(monthIndex, 1);
+            }
+
+            const monthElement = document.getElementById(monthId);
+            if (monthElement) {
+                monthElement.remove();
+            }
+
+            // إذا لم يعد هناك شهور، عرض الرسالة
+            if (monthlyGrades.length === 0) {
+                noMonthsMessage.style.display = 'block';
+                gradesSummary.style.display = 'none';
+            } else {
+                updateGradesSummary();
+            }
+
+            checkIfReadyToMerge();
+            showAlert('info', 'تم الحذف', 'تم حذف الشهر بنجاح');
+        }
+
+        function updateGradesSummary() {
+            if (monthlyGrades.length === 0) {
+                gradesSummary.style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            monthlyGrades.forEach(month => {
+                const hasData = month.data !== null;
+                const recordCount = hasData ? formatNumber(month.data.length) : 'لم يتم التحميل';
+                const idColumn = month.idColumn || 'غير محدد';
+                const subjectsCount = Object.keys(month.subjectColumns).length;
+
+                html += `
+                        <div class="col-md-4 mb-2">
+                            <div class="grade-file-item">
+                                <div class="grade-file-info">
+                                    <i class="fas fa-calendar-alt ${hasData ? 'text-success' : 'text-secondary'}"></i>
+                                    <div>
+                                        <div class="small fw-bold">${month.name}</div>
+                                        <div class="small text-muted">${recordCount} سجل</div>
+                                    </div>
+                                </div>
+                                <div class="small">
+                                    <span class="badge ${hasData ? 'bg-success' : 'bg-secondary'}">
+                                        ${subjectsCount} مادة
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            gradesSummaryContent.innerHTML = html;
+            gradesSummary.style.display = 'block';
+        }
+
+        // ========== دوال التحقق والدمج ==========
+
+        // ========== تحديث دالة checkIfReadyToMerge ==========
+        function checkIfReadyToMerge() {
+            if (mainFileData && selectedMainIdColumn && monthlyGrades.length > 0) {
+                // التحقق من أن جميع الشهور المضافة لها ملفات وعمود هوية
+                const allMonthsHaveFiles = monthlyGrades.every(month => month.data !== null);
+                const allMonthsHaveIdColumns = monthlyGrades.every(month => month.idColumn !== null);
+
+                console.log('الشهور:', monthlyGrades);
+                console.log('جميعهم لديهم ملفات:', allMonthsHaveFiles);
+                console.log('جميعهم لديهم عمود هوية:', allMonthsHaveIdColumns);
+
+                if (allMonthsHaveFiles && allMonthsHaveIdColumns) {
+                    mergeButton.disabled = false;
+                    previewMergeButton.disabled = false;
+                    mergeSettingsSection.style.display = 'block';
+                    showAlert('success', 'جاهز للدمج',
+                        `يمكنك الآن دمج ${monthlyGrades.length} شهر مع بيانات ${formatNumber(mainFileData.length)} طالب`);
+                } else {
+                    mergeButton.disabled = true;
+                    previewMergeButton.disabled = true;
+
+                    // عرض رسالة توضيحية
+                    if (!allMonthsHaveFiles) {
+                        showAlert('warning', 'ملفات ناقصة', 'يرجى تحميل ملفات لجميع الشهور المضافة');
+                    } else if (!allMonthsHaveIdColumns) {
+                        showAlert('warning', 'أعمدة هوية ناقصة', 'يرجى اختيار عمود الهوية لجميع الشهور');
+                    }
+                }
+            } else {
+                mergeButton.disabled = true;
+                previewMergeButton.disabled = true;
+                mergeSettingsSection.style.display = 'none';
+
+                if (!mainFileData) {
+                    console.log('الملف الرئيسي غير محمل');
+                }
+                if (!selectedMainIdColumn) {
+                    console.log('عمود الهوية للملف الرئيسي غير محدد');
+                }
+                if (monthlyGrades.length === 0) {
+                    console.log('لا توجد شهور مadded');
+                }
+            }
+        }
+
+        // ========== إضافة زر لاختيار عمود افتراضي ==========
+function setupDefaultColumnSelection() {
+    // إضافة زر لاختيار نفس عمود الهوية لجميع الشهور
+    const defaultBtn = document.createElement('button');
+    defaultBtn.className = 'btn btn-sm btn-info mt-2';
+    defaultBtn.innerHTML = '<i class="fas fa-magic me-1"></i> تطبيق نفس العمود لجميع الشهور';
+    defaultBtn.id = 'applySameColumnBtn';
+    
+    // إضافة الزر بعد زر "إضافة شهر جديد"
+    addMonthButton.parentNode.insertBefore(defaultBtn, addMonthButton.nextSibling);
+    
+    defaultBtn.addEventListener('click', function() {
+        if (!selectedMainIdColumn) {
+            showAlert('warning', 'اختر عمود الهوية أولاً', 'يرجى اختيار عمود الهوية للملف الرئيسي أولاً');
+            return;
+        }
+        
+        if (monthlyGrades.length === 0) {
+            showAlert('warning', 'لا توجد شهور', 'يرجى إضافة شهور أولاً');
+            return;
+        }
+        
+        let appliedCount = 0;
+        monthlyGrades.forEach(month => {
+            // البحث عن عمود مشابه في كل شهر
+            if (month.columns && month.columns.length > 0) {
+                const similarColumn = findSimilarColumn(selectedMainIdColumn, month.columns);
+                if (similarColumn) {
+                    month.idColumn = similarColumn;
+                    appliedCount++;
+                    
+                    // تحديث الواجهة إذا كانت مرئية
+                    const monthIdOptions = document.getElementById(`${month.id}_id_options`);
+                    if (monthIdOptions) {
+                        const optionDivs = monthIdOptions.querySelectorAll('.match-option');
+                        optionDivs.forEach(div => {
+                            if (div.textContent.includes(similarColumn)) {
+                                div.classList.add('selected');
+                            }
+                        });
+                    }
+                }
+            }
+        });
+        
+        showAlert('success', 'تم التطبيق', 
+            `تم تطبيق أعمدة مطابقة لـ ${appliedCount} من ${monthlyGrades.length} شهر`);
+        checkIfReadyToMerge();
+    });
+}
+
+// ========== دالة للبحث عن عمود مشابه ==========
+function findSimilarColumn(mainColumn, monthColumns) {
+    const mainLower = mainColumn.toLowerCase().replace(/[-\s_]/g, '');
+    
+    // البحث عن تطابق تام أولاً
+    for (const column of monthColumns) {
+        const colLower = column.toLowerCase().replace(/[-\s_]/g, '');
+        if (colLower === mainLower) {
+            return column;
+        }
+    }
+    
+    // البحث عن كلمات مشتركة
+    const mainWords = mainColumn.split(/[\s_\-]/).filter(w => w.length > 2);
+    for (const column of monthColumns) {
+        const colWords = column.split(/[\s_\-]/).filter(w => w.length > 2);
+        const commonWords = mainWords.filter(word => 
+            colWords.some(colWord => colWord.toLowerCase().includes(word.toLowerCase()) ||
+                                   word.toLowerCase().includes(colWord.toLowerCase()))
+        );
+        if (commonWords.length > 0) {
+            return column;
+        }
+    }
+    
+    // البحث عن كلمات رئيسية
+    const keywords = ['id', 'رقم', 'هوية', 'طالب'];
+    for (const column of monthColumns) {
+        const colLower = column.toLowerCase();
+        if (keywords.some(keyword => colLower.includes(keyword))) {
+            return column;
+        }
+    }
+    
+    return monthColumns[0]; // العمود الأول كبديل
+}
+
+// ========== استدعاء الدالة عند تحميل الصفحة ==========
+window.addEventListener('DOMContentLoaded', function() {
+    setupDefaultColumnSelection();
+});
+
+        mergeButton.addEventListener('click', mergeAllData);
+        previewMergeButton.addEventListener('click', previewMergedData);
+        resetButton.addEventListener('click', resetApplication);
+
+        // ========== دوال الدمج ==========
+
+        function mergeAllData() {
+            if (!mainFileData || !selectedMainIdColumn || monthlyGrades.length === 0) {
+                showAlert('danger', 'بيانات ناقصة', 'يرجى التأكد من تحميل جميع البيانات المطلوبة');
+                return;
+            }
+
+            showProgress('جاري دمج البيانات...', 0);
+
+            try {
+                // الخطوة 1: إنشاء خريطة للطلاب من الملف الرئيسي
+                showProgress('جاري تحضير بيانات الطلاب...', 10);
+                const studentsMap = new Map();
+
+                mainFileData.forEach((student, index) => {
+                    const idValue = student[selectedMainIdColumn];
+                    const idNum = convertToNumber(idValue);
+
+                    if (idNum !== null) {
+                        studentsMap.set(idNum, {
+                            ...student,
+                            originalId: idValue,
+                            idNum: idNum,
+                            mergedData: {} // ستخزن درجات الشهور هنا
+                        });
+                    }
+                });
+
+                // الخطوة 2: معالجة كل شهر
+                showProgress('جاري معالجة الشهور...', 30);
+                studentsWithoutMainFile = [];
+                const allMonthsData = [];
+
+                monthlyGrades.forEach((month, monthIndex) => {
+                    const progress = 30 + (monthIndex / monthlyGrades.length) * 50;
+                    showProgress(`جاري معالجة ${month.name}...`, progress);
+
+                    if (!month.data || !month.idColumn) {
+                        showAlert('warning', `بيانات ناقصة لـ ${month.name}`, 'تخطي هذا الشهر');
+                        return;
+                    }
+
+                    const monthResults = processMonthData(month, studentsMap);
+                    allMonthsData.push({
+                        month: month,
+                        data: monthResults
+                    });
+                });
+
+                // الخطوة 3: إنشاء البيانات المدمجة النهائية
+                showProgress('جاري إنشاء البيانات المدمجة...', 85);
+                mergedAllData = createMergedData(studentsMap, allMonthsData);
+
+                // الخطوة 4: عرض النتائج
+                showProgress('جاري عرض النتائج...', 95);
+                displayMergedResults(mergedAllData);
+                displayOverallStats(mergedAllData); // إضافة هذا السطر
+
+
+                mergedResultsSection.style.display = 'block';
+                monthlyFilters.style.display = 'block';
+                createMonthToggles();
+
+                showProgress('تم الدمج بنجاح!', 100);
+
+                setTimeout(() => {
+                    hideProgress();
+                    showAlert('success', 'تم دمج البيانات بنجاح',
+                        `تم دمج ${formatNumber(mergedAllData.length)} طالب مع ${monthlyGrades.length} شهر<br>
+                             ${formatNumber(studentsWithoutMainFile.length)} طالب ليسوا في الملف الرئيسي`);
+                }, 1000);
+
+            } catch (error) {
+                console.error('خطأ في الدمج:', error);
+                showAlert('danger', 'خطأ في الدمج', 'حدث خطأ أثناء دمج البيانات');
+                hideProgress();
+            }
+        }
+
+        function processMonthData(month, studentsMap) {
+            const monthResults = [];
+            const unmatchedStudents = [];
+
+            month.data.forEach(record => {
+                const idValue = record[month.idColumn];
+                const idNum = convertToNumber(idValue);
+
+                if (idNum !== null && studentsMap.has(idNum)) {
+                    const student = studentsMap.get(idNum);
+
+                    // استخراج درجات المواد لهذا الشهر
+                    const monthGrades = {};
+                    for (const [subject, column] of Object.entries(month.subjectColumns)) {
+                        const gradeValue = record[column];
+                        const gradeNum = convertToNumber(gradeValue);
+                        monthGrades[subject] = gradeNum !== null ? gradeNum : null;
+                    }
+
+                    // إضافة درجات الشهر للطالب
+                    if (!student.mergedData[month.number]) {
+                        student.mergedData[month.number] = {};
+                    }
+                    student.mergedData[month.number] = {
+                        ...monthGrades,
+                        monthName: month.name
+                    };
+
+                    monthResults.push({
+                        id: idNum,
+                        originalId: idValue,
+                        month: month.number,
+                        monthName: month.name,
+                        grades: monthGrades,
+                        foundInMain: true
+                    });
+
+                } else {
+                    // طالب ليس في الملف الرئيسي
+                    const monthGrades = {};
+                    for (const [subject, column] of Object.entries(month.subjectColumns)) {
+                        const gradeValue = record[column];
+                        const gradeNum = convertToNumber(gradeValue);
+                        monthGrades[subject] = gradeNum !== null ? gradeNum : null;
+                    }
+
+                    unmatchedStudents.push({
+                        id: idNum || idValue,
+                        originalId: idValue,
+                        month: month.number,
+                        monthName: month.name,
+                        grades: monthGrades,
+                        foundInMain: false
+                    });
+                }
+            });
+
+            // إضافة الطلاب غير المطابقين للملف الرئيسي
+            unmatchedStudents.forEach(student => {
+                const existingStudent = studentsWithoutMainFile.find(s => s.id === student.id);
+                if (!existingStudent) {
+                    studentsWithoutMainFile.push({
+                        id: student.id,
+                        originalId: student.originalId,
+                        months: [{
+                            month: student.month,
+                            monthName: student.monthName,
+                            grades: student.grades
+                        }]
+                    });
+                } else {
+                    existingStudent.months.push({
+                        month: student.month,
+                        monthName: student.monthName,
+                        grades: student.grades
+                    });
+                }
+            });
+
+            return monthResults;
+        }
+
+        function createMergedData(studentsMap, allMonthsData) {
+            const mergedData = [];
+
+            for (const [idNum, studentData] of studentsMap) {
+                const studentRecord = {
+                    ...studentData,
+                    idNum: idNum,
+                    monthStats: {
+                        totalMonths: monthlyGrades.length,
+                        completedMonths: 0,
+                        totalSubjects: monthlyGrades.length * 4, // 4 مواد لكل شهر
+                        completedSubjects: 0,
+                        monthsStatus: {} // حالة كل شهر
+                    }
+                };
+
+                // إضافة بيانات جميع الشهور للطالب
+                monthlyGrades.forEach(month => {
+                    const monthNumber = month.number;
+                    const monthData = studentData.mergedData[monthNumber] || {};
+
+                    // حساب إحصائيات هذا الشهر
+                    const monthSubjects = ['arabic', 'english', 'math', 'science'];
+                    let monthCompletedSubjects = 0;
+
+                    monthSubjects.forEach(subject => {
+                        const columnName = getMergedColumnName(subject, month.name, monthNumber);
+                        const gradeValue = monthData[subject];
+                        studentRecord[columnName] = gradeValue !== undefined ? gradeValue : null;
+
+                        // زيادة عدد المواد المكتملة إذا كانت هناك درجة
+                        if (gradeValue !== undefined && gradeValue !== null) {
+                            studentRecord.monthStats.completedSubjects++;
+                            monthCompletedSubjects++;
+                        }
+                    });
+
+                    // تحديد حالة الشهر
+                    const monthStatus = monthCompletedSubjects === 4 ? 'مكتمل' :
+                        monthCompletedSubjects === 0 ? 'بدون درجات' : 'ناقص';
+
+                    studentRecord.monthStats.monthsStatus[monthNumber] = {
+                        status: monthStatus,
+                        completed: monthCompletedSubjects,
+                        total: 4
+                    };
+
+                    // زيادة عدد الأشهر المكتملة إذا كان الشهر مكتملاً
+                    if (monthCompletedSubjects === 4) {
+                        studentRecord.monthStats.completedMonths++;
+                    }
+                });
+
+                mergedData.push(studentRecord);
+            }
+
+            return mergedData;
+        }
+        function determineStudentStatus(monthStats) {
+            const { totalMonths, completedMonths, completedSubjects, totalSubjects } = monthStats;
+
+            if (completedSubjects === 0) {
+                return {
+                    status: 'بدون درجات',
+                    icon: '❌',
+                    color: '#e74c3c',
+                    description: 'لا يوجد درجات في أي مادة'
+                };
+            }
+
+            if (completedMonths === totalMonths) {
+                if (completedSubjects === totalSubjects) {
+                    return {
+                        status: 'مكتمل',
+                        icon: '✅',
+                        color: '#27ae60',
+                        description: 'مكتمل جميع المواد في جميع الأشهر'
+                    };
+                } else {
+                    return {
+                        status: 'ناقص جزئيًا',
+                        icon: '⚠️',
+                        color: '#f39c12',
+                        description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                    };
+                }
+            }
+
+            if (completedMonths === 0) {
+                return {
+                    status: 'ناقص',
+                    icon: '📝',
+                    color: '#3498db',
+                    description: `له درجات في ${completedSubjects} مادة فقط`
+                };
+            }
+
+            return {
+                status: 'ناقص جزئي',
+                icon: '📊',
+                color: '#9b59b6',
+                description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+            };
+        }
+
+        function getMergedColumnName(subject, monthName, monthNumber) {
+            const subjectNames = {
+                arabic: 'عربي',
+                english: 'إنجليزي',
+                math: 'رياضيات',
+                science: 'علوم'
+            };
+
+            const method = namingMethod.value;
+            const subjectName = subjectNames[subject] || subject;
+
+            switch (method) {
+                case 'month_prefix':
+                    return `${subjectName}_${monthName}`;
+                case 'month_suffix':
+                    return `${monthName}_${subjectName}`;
+                case 'month_only':
+                    return `${subjectName}`; // سيتم استبدال القيم
+                default:
+                    return `${subjectName}_${monthName}`;
+            }
+        }
+
+        function displayMergedResults(data) {
+            // إنشاء الرأس
+            mergedResultsHeader.innerHTML = '';
+
+             // الأعمدة الأساسية
+    const baseColumns = [
+        { key: 'id', name: 'رقم الهوية', width: '100px' },
+        { key: 'studentName', name: 'الطالب', width: '150px' },
+        { key: 'region', name: 'المنطقة', width: '120px' },
+        { key: 'school', name: 'المدرسة', width: '150px' },
+        { key: 'grade', name: 'الصف', width: '80px' },
+        { key: 'gender', name: 'الجنس', width: '80px' },
+        { key: 'completedMonths', name: 'الأشهر المكتملة', width: '120px' },
+        { key: 'status', name: 'الحالة', width: '150px' }
+    ];
+
+    // إضافة الأعمدة الأساسية
+    baseColumns.forEach(col => {
+        const th = document.createElement('th');
+        th.textContent = col.name;
+        th.style.width = col.width;
+        mergedResultsHeader.appendChild(th);
+    });
+
+
+            // إضافة أعمدة المواد لكل شهر
+            monthlyGrades.forEach(month => {
+                const subjects = ['عربي', 'إنجليزي', 'رياضيات', 'علوم'];
+                subjects.forEach(subject => {
+                    const th = document.createElement('th');
+                    const columnName = getMergedColumnName(
+                        getSubjectKey(subject),
+                        month.name,
+                        month.number
+                    );
+                    th.textContent = columnName;
+                    th.className = 'merged-subject-header';
+                    th.setAttribute('data-month', month.number);
+                    th.style.width = '100px';
+                    th.style.textAlign = 'center';
+
+                    // إضافة تلميح بالشهر
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip-month';
+                    tooltip.textContent = `شهر: ${month.name}`;
+                    th.appendChild(tooltip);
+
+                    mergedResultsHeader.appendChild(th);
+                });
+            });
+
+            // ملء البيانات
+            mergedResultsBody.innerHTML = '';
+            const displayData = data.slice(0, 20); // عرض أول 20 سجل فقط للمعاينة
+
+            displayData.forEach((student, index) => {
+                const row = document.createElement('tr');
+
+                // تحديد حالة الطالب
+                const studentStatus = determineStudentStatus(student.monthStats || {
+                    totalMonths: monthlyGrades.length,
+                    completedMonths: 0,
+                    totalSubjects: monthlyGrades.length * 4,
+                    completedSubjects: 0
+                });
+
+                // البيانات الأساسية
+                const idValue = student[selectedMainIdColumn] || student.originalId || '';
+                const studentName = student['الطالب'] || student['الاسم'] || student['name'] || '';
+                const region = student['المنطقة التعليمية'] || student['region'] || '';
+                const school = student['المدرسة'] || student['school'] || '';
+                const grade = student['الصف'] || student['grade'] || '';
+                const gender = student['الجنس'] || '';
+
+                // حساب الأشهر المكتملة
+                const completedMonths = student.monthStats ? student.monthStats.completedMonths : 0;
+                const totalMonths = monthlyGrades.length;
+
+                row.innerHTML = `
+            <td class="student-id">${idValue}</td>
+            <td>${studentName}</td>
+            <td>${region}</td>
+            <td>${school}</td>
+            <td class="text-center">${grade}</td>
+            <td class="text-center">${gender}</td>
+            <td class="text-center">
+                <span class="badge ${completedMonths === totalMonths ? 'bg-success' :
+                        completedMonths === 0 ? 'bg-danger' : 'bg-warning'}">
+                    ${completedMonths}/${totalMonths}
+                </span>
+                <br>
+                <small class="text-muted">${Math.round((completedMonths / totalMonths) * 100)}%</small>
+            </td>
+            <td class="text-center">
+                <span class="badge" style="background-color: ${studentStatus.color}; color: white;">
+                    ${studentStatus.icon} ${studentStatus.status}
+                </span>
+                <br>
+                <small class="text-muted" title="${studentStatus.description}">
+                    ${studentStatus.description.length > 20 ?
+                        studentStatus.description.substring(0, 20) + '...' :
+                        studentStatus.description}
+                </small>
+            </td>
+        `;
+
+                // درجات المواد لكل شهر
+                monthlyGrades.forEach(month => {
+                    const subjects = ['arabic', 'english', 'math', 'science'];
+                    subjects.forEach(subject => {
+                        const columnName = getMergedColumnName(
+                            subject,
+                            month.name,
+                            month.number
+                        );
+                        const gradeValue = student[columnName];
+
+                        const td = document.createElement('td');
+                        td.className = 'text-center';
+                        td.style.fontWeight = 'bold';
+
+                        if (gradeValue !== null && gradeValue !== undefined) {
+                            td.textContent = gradeValue;
+                            // تلوين حسب الدرجة
+                            if (gradeValue >= 9) {
+                                td.style.color = '#27ae60';
+                            } else if (gradeValue >= 7) {
+                                td.style.color = '#3498db';
+                            } else if (gradeValue >= 5) {
+                                td.style.color = '#f39c12';
+                            } else {
+                                td.style.color = '#e74c3c';
+                            }
+                        } else {
+                            td.textContent = '-';
+                            td.style.color = '#95a5a6';
+                        }
+
+                        row.appendChild(td);
+                    });
+                });
+
+                mergedResultsBody.appendChild(row);
+            });
+
+            // تحديث الملخص
+            mergeSummaryBadge.textContent = `${formatNumber(data.length)} طالب × ${monthlyGrades.length} شهر`;
+        }
+
+        function getSubjectKey(subjectName) {
+            const mapping = {
+                'عربي': 'arabic',
+                'إنجليزي': 'english',
+                'رياضيات': 'math',
+                'علوم': 'science'
+            };
+            return mapping[subjectName] || subjectName;
+        }
+
+        function createMonthToggles() {
+            monthToggleGroup.innerHTML = '';
+
+            // زر "الكل"
+            const allButton = document.createElement('span');
+            allButton.className = 'month-toggle active';
+            allButton.textContent = 'جميع الشهور';
+            allButton.setAttribute('data-month', 'all');
+            allButton.addEventListener('click', function () {
+                document.querySelectorAll('.month-toggle').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                filterByMonth('all');
+            });
+            monthToggleGroup.appendChild(allButton);
+
+            // أزرار لكل شهر
+            monthlyGrades.forEach(month => {
+                const monthButton = document.createElement('span');
+                monthButton.className = 'month-toggle';
+                monthButton.textContent = month.name;
+                monthButton.setAttribute('data-month', month.number);
+                monthButton.addEventListener('click', function () {
+                    document.querySelectorAll('.month-toggle').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    filterByMonth(month.number);
+                });
+                monthToggleGroup.appendChild(monthButton);
+            });
+        }
+
+        function filterByMonth(monthNumber) {
+            // هذه دالة لتصفية العرض حسب الشهر
+            // يمكن تطويرها لعرض شهر معين فقط
+            console.log(`تصفية حسب الشهر: ${monthNumber}`);
+            // هنا يمكن إضافة منطق التصفية حسب الحاجة
+        }
+
+        function previewMergedData() {
+            if (!mergedAllData || mergedAllData.length === 0) {
+                showAlert('info', 'معاينة الدمج',
+                    `سيتم دمج ${formatNumber(mainFileData.length)} طالب مع ${monthlyGrades.length} شهر`);
+                return;
+            }
+
+            let previewHtml = `
+                    <h6><i class="fas fa-eye me-2"></i>معاينة البيانات المدمجة</h6>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h6>إجمالي الطلاب</h6>
+                                <div class="number">${formatNumber(mainFileData.length)}</div>
+                                <div class="label">طالب في الملف الرئيسي</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h6>عدد الشهور</h6>
+                                <div class="number">${monthlyGrades.length}</div>
+                                <div class="label">شهر تم تحميله</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h6>تفاصيل الشهور:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>الشهر</th>
+                                        <th>عدد السجلات</th>
+                                        <th>أعمدة المواد</th>
+                                        <th>عمود الهوية</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${monthlyGrades.map(month => `
+                                        <tr>
+                                            <td><strong>${month.name}</strong></td>
+                                            <td>${month.data ? formatNumber(month.data.length) : '0'} سجل</td>
+                                            <td>${Object.keys(month.subjectColumns).length} مادة</td>
+                                            <td>${month.idColumn || 'غير محدد'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    ${studentsWithoutMainFile.length > 0 ? `
+                        <div class="alert alert-warning mt-3">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>ملاحظة</h6>
+                            <p class="mb-0">يوجد ${formatNumber(studentsWithoutMainFile.length)} طالب لديهم درجات ولكن ليسوا في الملف الرئيسي. سيتم تصديرهم في ملف منفصل.</p>
+                        </div>
+                    ` : ''}
+                `;
+
+            showAlert('info', 'معاينة عملية الدمج', previewHtml, true);
+        }
+
+        // ========== دوال التصدير ==========
+
+        exportMergedAll.addEventListener('click', () => exportMergedData('all'));
+        exportStudentsWithoutMain.addEventListener('click', () => exportStudentsWithoutMainFile());
+        exportByMonth.addEventListener('click', () => exportByMonthDialog());
+        exportCustomMonths.addEventListener('click', () => exportCustomMonthsDialog());
+
+        function exportMergedData(type) {
+            if (!mergedAllData || mergedAllData.length === 0) {
+                showAlert('warning', 'لا توجد بيانات', 'لا توجد بيانات مدمجة لتصديرها');
+                return;
+            }
+
+            showProgress('جاري تحضير ملف التصدير...', 0);
+
+            // تحضير البيانات للتصدير
+            const exportData = mergedAllData.map(student => {
+                const row = {};
+
+                // البيانات الأساسية
+                row['رقم الهوية'] = student[selectedMainIdColumn] || student.originalId || '';
+                row['الطالب'] = student['الطالب'] || student['الاسم'] || student['name'] || '';
+                row['المنطقة'] = student['المنطقة التعليمية'] || student['region'] || '';
+                row['المدرسة'] = student['المدرسة'] || student['school'] || '';
+                row['الصف'] = student['الصف'] || student['grade'] || '';
+                row['الجنس'] = student['الجنس'] || '';
+
+                // الأعمدة الجديدة
+                const monthStats = student.monthStats || {
+                    totalMonths: monthlyGrades.length,
+                    completedMonths: 0,
+                    completedSubjects: 0,
+                    totalSubjects: monthlyGrades.length * 4
+                };
+
+                const studentStatus = determineStudentStatus(monthStats);
+
+                // إضافة الأعمدة الجديدة
+                row['عدد الأشهر المكتملة'] = `${monthStats.completedMonths}/${monthStats.totalMonths}`;
+                row['نسبة الإكمال %'] = monthStats.totalMonths > 0 ?
+                    Math.round((monthStats.completedMonths / monthStats.totalMonths) * 100) : 0;
+                row['الحالة'] = studentStatus.status;
+                row['وصف الحالة'] = studentStatus.description;
+                row['عدد المواد المكتملة'] = `${monthStats.completedSubjects}/${monthStats.totalSubjects}`;
+                row['نسبة المواد المكتملة %'] = monthStats.totalSubjects > 0 ?
+                    Math.round((monthStats.completedSubjects / monthStats.totalSubjects) * 100) : 0;
+
+                // درجات المواد لكل شهر
+                monthlyGrades.forEach(month => {
+                    const subjects = ['عربي', 'إنجليزي', 'رياضيات', 'علوم'];
+                    subjects.forEach(subject => {
+                        const columnName = getMergedColumnName(subject, month.name, month.number);
+                        row[columnName] = student[columnName] !== undefined ? student[columnName] : null;
+                    });
+                });
+
+                return row;
+            });
+
+            // إضافة صف للإحصائيات العامة في أول الصفوف
+            const totalStudents = exportData.length;
+            const completedAll = exportData.filter(row => row['الحالة'] === 'مكتمل').length;
+            const partialComplete = exportData.filter(row =>
+                row['الحالة'].includes('ناقص') && row['الحالة'] !== 'بدون درجات').length;
+            const noGrades = exportData.filter(row => row['الحالة'] === 'بدون درجات').length;
+
+            const summaryRow = {
+                'رقم الهوية': 'الإحصائيات',
+                'الطالب': `إجمالي الطلاب: ${totalStudents}`,
+                'المنطقة': `مكتملين: ${completedAll} (${Math.round((completedAll / totalStudents) * 100)}%)`,
+                'المدرسة': `ناقصين جزئياً: ${partialComplete} (${Math.round((partialComplete / totalStudents) * 100)}%)`,
+                'الصف': `بدون درجات: ${noGrades} (${Math.round((noGrades / totalStudents) * 100)}%)`,
+                'الجنس': `عدد الأشهر: ${monthlyGrades.length}`,
+                'عدد الأشهر المكتملة': '---',
+                'نسبة الإكمال %': '---',
+                'الحالة': 'إحصائيات عامة',
+                'وصف الحالة': `تم إنشاؤه في ${new Date().toLocaleString('ar-SA')}`
+            };
+
+            exportData.unshift(summaryRow);
+
+            showProgress('جاري إنشاء ملف Excel...', 50);
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'البيانات المدمجة');
+
+            // إضافة ورقة للإحصائيات التفصيلية
+            const statsSheet = createDetailedStatsSheet(exportData);
+            XLSX.utils.book_append_sheet(workbook, statsSheet, 'الإحصائيات');
+
+            showProgress('جاري تنزيل الملف...', 90);
+
+            const fileName = `البيانات_المدمجة_${monthlyGrades.length}_شهر_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+
+            showProgress('تم التصدير بنجاح!', 100);
+
+            setTimeout(() => {
+                hideProgress();
+                showAlert('success', 'تم تصدير البيانات بنجاح',
+                    `تم تصدير ${formatNumber(exportData.length - 1)} سجل إلى ملف ${fileName}<br>
+             مع ورقة إحصائيات تفصيلية`);
+            }, 500);
+        }
+
+        function createDetailedStatsSheet(data) {
+            // إزالة صف الإحصائيات العام
+            const studentData = data.slice(1);
+
+            const stats = {
+                totalStudents: studentData.length,
+                byStatus: {},
+                byMonthCompletion: {},
+                byRegion: {},
+                byGrade: {}
+            };
+
+            // تجميع الإحصائيات
+            studentData.forEach(row => {
+                // حسب الحالة
+                const status = row['الحالة'] || 'غير محدد';
+                stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;
+
+                // حسب نسبة الإكمال
+                const completionRate = row['نسبة الإكمال %'] || 0;
+                let rateCategory;
+                if (completionRate === 100) rateCategory = '100% مكتمل';
+                else if (completionRate >= 75) rateCategory = '75-99%';
+                else if (completionRate >= 50) rateCategory = '50-74%';
+                else if (completionRate >= 25) rateCategory = '25-49%';
+                else if (completionRate > 0) rateCategory = '1-24%';
+                else rateCategory = '0%';
+
+                stats.byMonthCompletion[rateCategory] = (stats.byMonthCompletion[rateCategory] || 0) + 1;
+
+                // حسب المنطقة
+                const region = row['المنطقة'] || 'غير محدد';
+                if (!stats.byRegion[region]) {
+                    stats.byRegion[region] = { total: 0, completed: 0 };
+                }
+                stats.byRegion[region].total++;
+                if (completionRate === 100) stats.byRegion[region].completed++;
+
+                // حسب الصف
+                const grade = row['الصف'] || 'غير محدد';
+                if (!stats.byGrade[grade]) {
+                    stats.byGrade[grade] = { total: 0, completed: 0 };
+                }
+                stats.byGrade[grade].total++;
+                if (completionRate === 100) stats.byGrade[grade].completed++;
+            });
+
+            // تحضير البيانات للورقة
+            const statsData = [];
+
+            // قسم: إحصائيات عامة
+            statsData.push(['الإحصائيات العامة', '', '']);
+            statsData.push(['إجمالي الطلاب', stats.totalStudents, '100%']);
+            statsData.push(['عدد الأشهر', monthlyGrades.length, '']);
+            statsData.push(['إجمالي المواد المتوقعة', monthlyGrades.length * 4 * stats.totalStudents, '']);
+            statsData.push(['', '', '']);
+
+            // قسم: حسب الحالة
+            statsData.push(['التوزيع حسب الحالة', 'العدد', 'النسبة']);
+            Object.entries(stats.byStatus).forEach(([status, count]) => {
+                statsData.push([status, count, `${Math.round((count / stats.totalStudents) * 100)}%`]);
+            });
+            statsData.push(['', '', '']);
+
+            // قسم: حسب نسبة الإكمال
+            statsData.push(['التوزيع حسب نسبة إكمال الأشهر', 'العدد', 'النسبة']);
+            Object.entries(stats.byMonthCompletion).forEach(([category, count]) => {
+                statsData.push([category, count, `${Math.round((count / stats.totalStudents) * 100)}%`]);
+            });
+            statsData.push(['', '', '']);
+
+            // قسم: حسب المنطقة
+            statsData.push(['التوزيع حسب المنطقة', 'إجمالي الطلاب', 'مكتملين', 'نسبة الإكمال']);
+            Object.entries(stats.byRegion).forEach(([region, data]) => {
+                const completionRate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                statsData.push([region, data.total, data.completed, `${completionRate}%`]);
+            });
+            statsData.push(['', '', '', '']);
+
+            // قسم: حسب الصف
+            statsData.push(['التوزيع حسب الصف', 'إجمالي الطلاب', 'مكتملين', 'نسبة الإكمال']);
+            Object.entries(stats.byGrade).forEach(([grade, data]) => {
+                const completionRate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                statsData.push([grade, data.total, data.completed, `${completionRate}%`]);
+            });
+
+            return XLSX.utils.aoa_to_sheet(statsData);
+        }
+
+        function exportStudentsWithoutMainFile() {
+            if (!studentsWithoutMainFile || studentsWithoutMainFile.length === 0) {
+                showAlert('warning', 'لا توجد بيانات', 'لا توجد طلاب غير موجودين في الملف الرئيسي');
+                return;
+            }
+
+            showProgress('جاري تحضير ملف الطلاب غير الموجودين...', 0);
+
+            // تحضير البيانات للتصدير
+            const exportData = [];
+
+            studentsWithoutMainFile.forEach(student => {
+                // حساب إحصائيات الطالب
+                const totalMonths = student.months ? student.months.length : 0;
+                let completedMonths = 0;
+                let totalSubjects = totalMonths * 4;
+                let completedSubjects = 0;
+
+                if (student.months) {
+                    student.months.forEach(monthData => {
+                        const monthSubjects = ['arabic', 'english', 'math', 'science'];
+                        let monthCompleted = 0;
+
+                        monthSubjects.forEach(subject => {
+                            if (monthData.grades[subject] !== null && monthData.grades[subject] !== undefined) {
+                                completedSubjects++;
+                                monthCompleted++;
+                            }
+                        });
+
+                        if (monthCompleted === 4) completedMonths++;
+                    });
+                }
+
+                const monthStats = {
+                    totalMonths: totalMonths,
+                    completedMonths: completedMonths,
+                    totalSubjects: totalSubjects,
+                    completedSubjects: completedSubjects
+                };
+
+                const studentStatus = determineStudentStatus(monthStats);
+
+                // إنشاء صف واحد لكل طالب
+                const row = {
+                    'رقم الهوية': student.originalId || student.id || '',
+                    'عدد الأشهر المتاحة': totalMonths,
+                    'الأشهر المكتملة': `${completedMonths}/${totalMonths}`,
+                    'نسبة الإكمال %': totalMonths > 0 ? Math.round((completedMonths / totalMonths) * 100) : 0,
+                    'الحالة': studentStatus.status,
+                    'وصف الحالة': studentStatus.description
+                };
+
+                // إضافة علامات جميع الأشهر للطالب الواحد
+                if (student.months) {
+                    student.months.forEach(monthData => {
+                        const monthName = monthData.monthName;
+                        row[`${monthName}_عربي`] = monthData.grades.arabic !== null ? monthData.grades.arabic : '';
+                        row[`${monthName}_انجليزي`] = monthData.grades.english !== null ? monthData.grades.english : '';
+                        row[`${monthName}_رياضيات`] = monthData.grades.math !== null ? monthData.grades.math : '';
+                        row[`${monthName}_علوم`] = monthData.grades.science !== null ? monthData.grades.science : '';
+                    });
+                }
+
+                exportData.push(row);
+            });
+
+            // إضافة صف للإحصائيات
+            const totalStudents = exportData.length;
+            const summaryRow = {
+                'رقم الهوية': 'إحصائيات الطلاب غير الموجودين',
+                'عدد الأشهر المتاحة': `إجمالي: ${totalStudents} طالب`,
+                'الأشهر المكتملة': `تم تصدير ${monthlyGrades.length} شهر`,
+                'نسبة الإكمال %': `تاريخ التصدير: ${new Date().toLocaleString('ar-SA')}`,
+                'الحالة': 'ملاحظة: هؤلاء الطلاب ليسوا في الملف الرئيسي'
+            };
+            exportData.unshift(summaryRow);
+
+            showProgress('جاري إنشاء ملف Excel...', 50);
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'طلاب غير موجودين');
+
+            showProgress('جاري تنزيل الملف...', 90);
+
+            const fileName = `طلاب_غير_موجودين_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+
+            showProgress('تم التصدير بنجاح!', 100);
+
+            setTimeout(() => {
+                hideProgress();
+                showAlert('success', 'تم التصدير',
+                    `تم تصدير ${formatNumber(totalStudents)} طالب غير موجودين في الملف الرئيسي<br>
+             مع إحصائيات تفصيلية عن حالتهم`);
+            }, 500);
+        }
+
+        function exportByMonthDialog() {
+            if (!mergedAllData || mergedAllData.length === 0) {
+                showAlert('warning', 'لا توجد بيانات', 'لا توجد بيانات مدمجة لتصديرها');
+                return;
+            }
+
+            let dialogHtml = `
+                    <h6><i class="fas fa-calendar-alt me-2"></i>تصدير حسب الشهر</h6>
+                    <p class="small">اختر الشهر الذي تريد تصدير درجاته:</p>
+                    <div class="row mt-3">
+                `;
+
+            monthlyGrades.forEach(month => {
+                dialogHtml += `
+                        <div class="col-md-4 mb-3">
+                            <div class="export-option-card" data-month="${month.number}">
+                                <h6 class="mb-1">${month.name}</h6>
+                                <div class="small text-muted">
+                                    <i class="fas fa-file-excel me-1"></i> تصدير درجات هذا الشهر فقط
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            dialogHtml += `
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-primary btn-sm" id="confirmMonthExport">تأكيد التصدير</button>
+                        <button class="btn btn-secondary btn-sm ms-2" data-bs-dismiss="alert">إلغاء</button>
+                    </div>
+                `;
+
+            showAlert('info', 'تصدير حسب الشهر', dialogHtml, true);
+
+            // إضافة أحداث لأزرار التصدير
+            setTimeout(() => {
+                document.querySelectorAll('.export-option-card').forEach(card => {
+                    card.addEventListener('click', function () {
+                        document.querySelectorAll('.export-option-card').forEach(c => c.classList.remove('selected'));
+                        this.classList.add('selected');
+                    });
+                });
+
+                document.getElementById('confirmMonthExport').addEventListener('click', function () {
+                    const selectedCard = document.querySelector('.export-option-card.selected');
+                    if (selectedCard) {
+                        const monthNumber = parseInt(selectedCard.getAttribute('data-month'));
+                        exportSingleMonth(monthNumber);
+                        // إغلاق التنبيه
+                        const alert = selectedCard.closest('.alert');
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    } else {
+                        showAlert('warning', 'اختيار مطلوب', 'يرجى اختيار شهر للتصدير');
+                    }
+                });
+            }, 100);
+        }
+
+        function exportSingleMonth(monthNumber) {
+            const month = monthlyGrades.find(m => m.number === monthNumber);
+            if (!month) {
+                showAlert('danger', 'خطأ', 'لم يتم العثور على الشهر المحدد');
+                return;
+            }
+
+            showProgress(`جاري تحضير ملف ${month.name}...`, 0);
+
+            const exportData = mergedAllData.map(student => {
+                const row = {};
+
+                // البيانات الأساسية
+                row['رقم الهوية'] = student[selectedMainIdColumn] || student.originalId || '';
+                row['الطالب'] = student['الطالب'] || student['الاسم'] || student['name'] || '';
+                row['المنطقة'] = student['المنطقة التعليمية'] || student['region'] || '';
+                row['المدرسة'] = student['المدرسة'] || student['school'] || '';
+                row['الصف'] = student['الصف'] || student['grade'] || '';
+                row['الجنس'] = student['الجنس'] || '';
+
+                // إضافة حالة الطلب لهذا الشهر
+                const monthSubjects = ['arabic', 'english', 'math', 'science'];
+                let monthCompleted = 0;
+
+                monthSubjects.forEach(subject => {
+                    const columnName = getMergedColumnName(subject, month.name, month.number);
+                    const gradeValue = student[columnName];
+                    const subjectNamesMap = {
+                        arabic: 'عربي',
+                        english: 'انجليزي',
+                        math: 'رياضيات',
+                        science: 'علوم'
+                    };
+                    row[subjectNamesMap[subject]] = gradeValue !== null && gradeValue !== undefined ? gradeValue : '';
+
+                    if (gradeValue !== null && gradeValue !== undefined) {
+                        monthCompleted++;
+                    }
+                });
+
+                // حالة الطالب في هذا الشهر
+                row['حالة الشهر'] = monthCompleted === 4 ? 'مكتمل' :
+                    monthCompleted === 0 ? 'بدون درجات' :
+                        `ناقص (${monthCompleted}/4 مواد)`;
+
+                return row;
+            });
+
+            // إضافة صف الإحصائيات
+            const totalStudents = exportData.length;
+            const completedStudents = exportData.filter(row => row['حالة الشهر'] === 'مكتمل').length;
+            const noGradesStudents = exportData.filter(row => row['حالة الشهر'] === 'بدون درجات').length;
+            const partialStudents = exportData.filter(row => row['حالة الشهر'].includes('ناقص')).length;
+
+            const summaryRow = {
+                'رقم الهوية': `إحصائيات شهر ${month.name}`,
+                'الطالب': `إجمالي الطلاب: ${totalStudents}`,
+                'المنطقة': `مكتملين: ${completedStudents} (${Math.round((completedStudents / totalStudents) * 100)}%)`,
+                'المدرسة': `ناقصين: ${partialStudents} (${Math.round((partialStudents / totalStudents) * 100)}%)`,
+                'الصف': `بدون درجات: ${noGradesStudents} (${Math.round((noGradesStudents / totalStudents) * 100)}%)`,
+                'الجنس': `تاريخ التصدير: ${new Date().toLocaleString('ar-SA')}`
+            };
+            exportData.unshift(summaryRow);
+
+            showProgress('جاري إنشاء ملف Excel...', 50);
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, month.name);
+
+            showProgress('جاري تنزيل الملف...', 90);
+
+            const fileName = `درجات_${month.name}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+
+            showProgress('تم التصدير بنجاح!', 100);
+
+            setTimeout(() => {
+                hideProgress();
+                showAlert('success', 'تم التصدير',
+                    `تم تصدير درجات ${month.name} لـ ${formatNumber(totalStudents)} طالب<br>
+             مع حالة كل طالب في هذا الشهر`);
+            }, 500);
+        }
+        function determineStudentStatus(monthStats) {
+            const { totalMonths = 0, completedMonths = 0, completedSubjects = 0, totalSubjects = 0 } = monthStats;
+
+            if (completedSubjects === 0 || totalSubjects === 0) {
+                return {
+                    status: 'بدون درجات',
+                    icon: '❌',
+                    color: '#e74c3c',
+                    description: 'لا يوجد درجات في أي مادة'
+                };
+            }
+
+            if (completedMonths === totalMonths) {
+                if (completedSubjects === totalSubjects) {
+                    return {
+                        status: 'مكتمل',
+                        icon: '✅',
+                        color: '#27ae60',
+                        description: 'مكتمل جميع المواد في جميع الأشهر'
+                    };
+                } else {
+                    return {
+                        status: 'ناقص جزئيًا',
+                        icon: '⚠️',
+                        color: '#f39c12',
+                        description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                    };
+                }
+            }
+
+            if (completedMonths === 0) {
+                return {
+                    status: 'ناقص',
+                    icon: '📝',
+                    color: '#3498db',
+                    description: `له درجات في ${completedSubjects} مادة فقط`
+                };
+            }
+
+            return {
+                status: 'ناقص جزئي',
+                icon: '📊',
+                color: '#9b59b6',
+                description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+            };
+        }
+        function exportCustomMonthsDialog() {
+            // تنفيذ مشابه لـ exportByMonthDialog ولكن مع إمكانية اختيار عدة شهور
+            showAlert('info', 'قريباً', 'هذه الميزة قيد التطوير');
+        }
+
+        function showCustomizeColumnsModal() {
+            if (!mergedAllData || mergedAllData.length === 0) {
+                showAlert('warning', 'لا توجد بيانات', 'يرجى دمج البيانات أولاً');
+                return;
+            }
+
+            // إنشاء محتوى النافذة
+            const modalHtml = `
+        <div class="modal fade" id="customizeColumnsModal" tabindex="-1" aria-labelledby="customizeColumnsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="customizeColumnsModalLabel">
+                            <i class="fas fa-columns me-2"></i>تخصيص الأعمدة المصدرة
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="mb-3">
+                                    <h6><i class="fas fa-list me-2"></i>الأعمدة المتاحة</h6>
+                                    <p class="small text-muted">اسحب الأعمدة لترتيبها، واستخدم مربع الاختيار لتحديد ما إذا كانت ستظهر في التصدير</p>
+                                    
+                                    <div class="customize-columns-list" id="columnsList">
+                                        ${generateColumnsListHtml()}
+                                    </div>
+                                    
+                                    <div class="mt-3">
+        <button class="btn btn-sm btn-outline-primary" id="selectAllColumns">
+            <i class="fas fa-check-square me-1"></i>تحديد الكل
+        </button>
+        <button class="btn btn-sm btn-outline-secondary ms-2" id="deselectAllColumns">
+            <i class="fas fa-square me-1"></i>إلغاء تحديد الكل
+        </button>
+        <button class="btn btn-sm btn-outline-info ms-2" id="resetColumnsOrder">
+            <i class="fas fa-redo me-1"></i>الترتيب الافتراضي
+        </button>
+        <!-- زر جديد -->
+        <button class="btn btn-sm btn-outline-warning ms-2" id="scanAllColumns">
+            <i class="fas fa-search me-1"></i>اكتشاف جميع الأعمدة
+        </button>
+    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="mb-3">
+                                    <h6><i class="fas fa-eye me-2"></i>معاينة التصدير</h6>
+                                    <div class="export-preview" id="exportPreview">
+                                        ${generateExportPreview()}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h6><i class="fas fa-save me-2"></i>إعدادات الحفظ</h6>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="saveColumnsConfig" checked>
+                                        <label class="form-check-label small" for="saveColumnsConfig">
+                                            حفظ هذا التخصيص للجلسات القادمة
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="includeSummaryRow" checked>
+                                        <label class="form-check-label small" for="includeSummaryRow">
+                                            تضمين صف الإحصائيات في بداية الملف
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h6><i class="fas fa-filter me-2"></i>فلترة البيانات</h6>
+                                    <div class="input-group input-group-sm mb-2">
+                                        <span class="input-group-text">الحالة:</span>
+                                        <select class="form-select" id="filterByStatus">
+                                            <option value="all">جميع الحالات</option>
+                                            <option value="مكتمل">مكتمل فقط</option>
+                                            <option value="ناقص">ناقص فقط</option>
+                                            <option value="بدون درجات">بدون درجات فقط</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text">الإكمال:</span>
+                                        <select class="form-select" id="filterByCompletion">
+                                            <option value="all">جميع النسب</option>
+                                            <option value="100">100% مكتمل</option>
+                                            <option value="75">75% فأكثر</option>
+                                            <option value="50">50% فأكثر</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>إلغاء
+                        </button>
+                        <button type="button" class="btn btn-primary" id="applyCustomExport">
+                            <i class="fas fa-file-export me-1"></i>تصدير بالخيارات المخصصة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+            // إضافة النافذة إلى الصفحة
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            // تهيئة النافذة
+            const modal = new bootstrap.Modal(document.getElementById('customizeColumnsModal'));
+            modal.show();
+
+            // إعداد أحداث السحب والإفلات
+            setupDragAndDropColumns();
+
+            // إعداد الأحداث الأخرى
+            setupCustomizeColumnsEvents();
+
+            // تحديث المعاينة
+            updateExportPreview();
+        }
+
+
+        // إضافة الحدث للزر الجديد
+        document.getElementById('scanAllColumns').addEventListener('click', function () {
+            showProgress('جاري اكتشاف جميع الأعمدة...', 0);
+
+            setTimeout(() => {
+                // إعادة اكتشاف الأعمدة
+                const allColumns = discoverAllColumnsFromData();
+
+                // تحديث القائمة
+                document.getElementById('columnsList').innerHTML =
+                    allColumns.map((col, index) => generateColumnItemHtml(col, index)).join('');
+
+                // إعادة إعداد السحب والإفلات
+                setupDragAndDropColumns();
+
+                // تحديث المعاينة
+                updateExportPreview();
+
+                hideProgress();
+
+                showAlert('success', 'تم الاكتشاف',
+                    `تم اكتشاف ${allColumns.length} عمود من البيانات المدمجة`);
+            }, 500);
+        });
+
+        // دالة مساعدة لإنشاء HTML لعنصر العمود
+        function generateColumnItemHtml(col, index) {
+            return `
+        <div class="column-item" data-key="${col.key}" data-category="${col.category}" data-original="${col.originalName || col.key}">
+            <div class="handle">
+                <i class="fas fa-arrows-alt"></i>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input column-checkbox" type="checkbox" 
+                       id="col_${col.key}" ${col.default !== false ? 'checked' : ''}>
+                <label class="form-check-label" for="col_${col.key}">
+                    ${col.displayName || col.name || col.key}
+                    <small class="text-muted ms-2">(${col.originalName || col.key})</small>
+                    ${col.category === 'subjects' && col.month ?
+                    `<span class="badge bg-info ms-2" style="font-size: 0.6rem;">شهر ${col.month}</span>` : ''}
+                </label>
+            </div>
+            <div class="category-badge ${col.category}-badge">
+                ${getCategoryLabel(col.category)}
+            </div>
+        </div>
+    `;
+        }
+
+        function generateColumnsListHtml() {
+            // اكتشاف جميع الأعمدة الفعلية من البيانات المدمجة
+            const allColumns = discoverAllColumnsFromData();
+
+            // تحميل التخصيصات المحفوظة
+            const savedConfig = localStorage.getItem('exportColumnsConfig');
+
+            if (savedConfig) {
+                try {
+                    const config = JSON.parse(savedConfig);
+
+                    // دمج الأعمدة المكتشفة مع التخصيصات المحفوظة
+                    allColumns.forEach(col => {
+                        const savedCol = config.find(c => c.key === col.key);
+                        if (savedCol) {
+                            col.default = savedCol.selected;
+                            col.order = savedCol.order;
+                        }
+                    });
+
+                    // ترتيب حسب order
+                    allColumns.sort((a, b) => {
+                        // الأعمدة ذات order محفوظة أولاً، ثم الجديدة
+                        const orderA = col.order || 9999;
+                        const orderB = col.order || 9999;
+                        return orderA - orderB;
+                    });
+                } catch (e) {
+                    console.error('Error loading saved columns config:', e);
+                }
+            }
+
+            // تصنيف الأعمدة تلقائياً
+            classifyColumns(allColumns);
+
+            // إنشاء HTML
+            return allColumns.map((col, index) => {
+                // تعيين order افتراضي إذا لم يكن موجوداً
+                if (!col.order) col.order = index + 1;
+
+                return `
+            <div class="column-item" data-key="${col.key}" data-category="${col.category}" data-original="${col.originalName || col.key}">
+                <div class="handle">
+                    <i class="fas fa-arrows-alt"></i>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input column-checkbox" type="checkbox" 
+                           id="col_${col.key}" ${col.default !== false ? 'checked' : ''}>
+                    <label class="form-check-label" for="col_${col.key}">
+                        ${col.displayName || col.name || col.key}
+                        ${col.category === 'subjects' && col.month ?
+                        `<span class="badge bg-info ms-2" style="font-size: 0.6rem;">شهر ${col.month}</span>` : ''}
+                        ${col.gradeLevel ?
+                        `<span class="badge bg-warning ms-2" style="font-size: 0.6rem;">صف ${col.gradeLevel}</span>` : ''}
+                    </label>
+                </div>
+                <div class="category-badge ${col.category}-badge">
+                    ${getCategoryLabel(col.category)}
+                </div>
+            </div>
+        `;
+            }).join('');
+        }
+
+        // دالة جديدة لاكتشاف جميع الأعمدة من البيانات المدمجة
+        function discoverAllColumnsFromData() {
+            const columns = [];
+            const addedKeys = new Set();
+
+            if (!mergedAllData || mergedAllData.length === 0) {
+                return getDefaultColumnsList();
+            }
+
+            // أخذ عينة من 5 طلاب لاستخراج الأعمدة
+            const sampleStudents = mergedAllData.slice(0, Math.min(5, mergedAllData.length));
+
+            sampleStudents.forEach(student => {
+                Object.keys(student).forEach(key => {
+                    if (!addedKeys.has(key) && key !== 'mergedData' && key !== 'monthStats' && key !== 'idNum') {
+                        addedKeys.add(key);
+
+                        const column = {
+                            key: key,
+                            originalName: key,
+                            name: getColumnDisplayName(key),
+                            category: classifyColumnByKey(key),
+                            default: isColumnDefault(key),
+                            displayName: getColumnDisplayName(key)
+                        };
+
+                        // تحليل العمود إذا كان عمود مادة
+                        if (column.category === 'subjects') {
+                            const subjectInfo = parseSubjectColumn(key);
+                            if (subjectInfo) {
+                                column.month = subjectInfo.month;
+                                column.subject = subjectInfo.subject;
+                                column.gradeLevel = subjectInfo.gradeLevel;
+                                column.displayName = `${subjectInfo.subjectName} - ${subjectInfo.monthName}`;
+                            }
+                        }
+
+                        columns.push(column);
+                    }
+                });
+            });
+
+            // إضافة الأعمدة الإحصائية إذا لم تكن موجودة
+            const statsColumns = [
+                'completedMonths', 'completionRate', 'status', 'statusDescription', 'completedSubjects'
+            ];
+
+            statsColumns.forEach(key => {
+                if (!addedKeys.has(key)) {
+                    addedKeys.add(key);
+                    columns.push({
+                        key: key,
+                        name: getColumnDisplayName(key),
+                        category: 'stats',
+                        default: isColumnDefault(key),
+                        displayName: getColumnDisplayName(key)
+                    });
+                }
+            });
+
+            return columns;
+        }
+
+        // دالة لتحليل اسم عمود المادة
+        function parseSubjectColumn(columnName) {
+            const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+            const arabicMonthNames = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+                'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+
+            // البحث عن الشهر في اسم العمود
+            let monthNumber = 0;
+            let monthName = '';
+
+            for (let i = 0; i < monthNames.length; i++) {
+                if (columnName.includes(monthNames[i])) {
+                    monthNumber = i + 1;
+                    monthName = monthNames[i];
+                    break;
+                }
+            }
+
+            if (monthNumber === 0) {
+                for (let i = 0; i < arabicMonthNames.length; i++) {
+                    if (columnName.includes(arabicMonthNames[i])) {
+                        monthNumber = i + 1;
+                        monthName = monthNames[i] || arabicMonthNames[i];
+                        break;
+                    }
+                }
+            }
+
+            // البحث عن اسم المادة
+            const subjectPatterns = {
+                arabic: ['عربي', 'العربية', 'لغة عربية', 'عربيه'],
+                english: ['انجليزي', 'انجليزيه', 'الإنجليزية', 'إنجليزي'],
+                math: ['رياضيات', 'رياضيه', 'حساب'],
+                science: ['علوم', 'العلم'],
+                islamic: ['إسلامية', 'دين', 'قرآن', 'تربية إسلامية'],
+                social: ['اجتماعيات', 'اجتماعية', 'وطنية'],
+                activities: ['أنشطة', 'نشاط'],
+                computer: ['حاسوب', 'حاسب', 'تكنولوجيا']
+            };
+
+            let subjectKey = '';
+            let subjectName = '';
+
+            for (const [key, patterns] of Object.entries(subjectPatterns)) {
+                for (const pattern of patterns) {
+                    if (columnName.includes(pattern)) {
+                        subjectKey = key;
+                        subjectName = getSubjectNamesByGrade(1)[key] || pattern;
+                        break;
+                    }
+                }
+                if (subjectKey) break;
+            }
+
+            // إذا لم نتمكن من تحديد الشهر أو المادة، نعود إلى الاسم الأصلي
+            if (!monthNumber && !subjectKey) {
+                return null;
+            }
+
+            return {
+                month: monthNumber,
+                monthName: monthName || `شهر ${monthNumber}`,
+                subject: subjectKey,
+                subjectName: subjectName || 'مادة',
+                gradeLevel: determineGradeLevelFromColumn(columnName)
+            };
+        }
+
+
+        // دالة لتحديد أنماط المواد حسب الصف
+        function getSubjectPatternsByGrade(gradeLevel) {
+            // تحويل الصف إلى رقم للتحليل
+            const gradeNum = extractGradeNumber(gradeLevel);
+
+            if (gradeNum <= 2) {
+                // الصف الأول والثاني الأساسي
+                return {
+                    arabic: ['عربي', 'اللغة العربية', 'العربية', 'لغة عربية', 'قراءة', 'كتابة', 'محادثة', 'arabic'],
+                    math: ['رياضيات', 'الرياضيات', 'رياضيه', 'حساب', 'أعداد', 'math'],
+                    islamic: ['تربية إسلامية', 'تربية اسلامية', 'إسلامية', 'قرآن', 'دين', 'islamic'],
+                    activities: ['أنشطة', 'نشاط', 'فنون', 'تربية فنية', 'فنية', 'activities']
+                };
+            } else if (gradeNum <= 6) {
+                // الصفوف من الثالث إلى السادس (المرحلة الأساسية)
+                return {
+                    arabic: ['عربي', 'اللغة العربية', 'العربية', 'لغة عربية', 'arabic'],
+                    english: ['انجليزي', 'اللغة الانجليزية', 'الإنجليزية', 'لغة انجليزية', 'english'],
+                    math: ['رياضيات', 'الرياضيات', 'رياضيه', 'حساب', 'math'],
+                    science: ['علوم', 'العلوم', 'علم', 'مادة العلوم', 'science'],
+                    islamic: ['تربية إسلامية', 'تربية اسلامية', 'إسلامية', 'قرآن', 'دين', 'islamic'],
+                    social: ['اجتماعيات', 'دراسات اجتماعية', 'تربية وطنية', 'وطنية', 'اجتماعية', 'social']
+                };
+            } else {
+                // الصفوف من السابع فما فوق (المرحلة المتوسطة/الثانوية)
+                return {
+                    arabic: ['عربي', 'اللغة العربية', 'العربية', 'لغة عربية', 'نحو', 'صرف', 'بلاغة', 'arabic'],
+                    english: ['انجليزي', 'اللغة الانجليزية', 'الإنجليزية', 'لغة انجليزية', 'english'],
+                    math: ['رياضيات', 'الرياضيات', 'رياضيه', 'جبر', 'هندسة', 'math'],
+                    science: ['علوم', 'العلوم', 'فيزياء', 'كيمياء', 'أحياء', 'science'],
+                    islamic: ['تربية إسلامية', 'تربية اسلامية', 'إسلامية', 'قرآن', 'دين', 'islamic'],
+                    social: ['اجتماعيات', 'دراسات اجتماعية', 'تاريخ', 'جغرافيا', 'تربية وطنية', 'social'],
+                    computer: ['حاسوب', 'مهارات حاسوب', 'تكنولوجيا', 'حاسب', 'computer']
+                };
+            }
+        }
+
+        // دالة لاستخراج رقم الصف من النص
+        function extractGradeNumber(gradeText) {
+            if (!gradeText) return 1; // افتراضي
+
+            const text = String(gradeText);
+
+            // البحث عن أرقام
+            const matches = text.match(/\d+/g);
+            if (matches && matches.length > 0) {
+                return parseInt(matches[0]);
+            }
+
+            // التعرف على الصفوف بالكلمات
+            const lowerText = text.toLowerCase();
+            if (lowerText.includes('أول') || lowerText.includes('اول') || lowerText.includes('1')) return 1;
+            if (lowerText.includes('ثاني') || lowerText.includes('2')) return 2;
+            if (lowerText.includes('ثالث') || lowerText.includes('3')) return 3;
+            if (lowerText.includes('رابع') || lowerText.includes('4')) return 4;
+            if (lowerText.includes('خامس') || lowerText.includes('5')) return 5;
+            if (lowerText.includes('سادس') || lowerText.includes('6')) return 6;
+            if (lowerText.includes('سابع') || lowerText.includes('7')) return 7;
+            if (lowerText.includes('ثامن') || lowerText.includes('8')) return 8;
+            if (lowerText.includes('تاسع') || lowerText.includes('9')) return 9;
+            if (lowerText.includes('عاشر') || lowerText.includes('10')) return 10;
+
+            return 1; // افتراضي
+        }
+
+        // دالة للحصول على أسماء عرض المواد حسب الصف
+        function getSubjectNamesByGrade(gradeLevel) {
+            const gradeNum = extractGradeNumber(gradeLevel);
+
+            if (gradeNum <= 2) {
+                return {
+                    arabic: 'اللغة العربية',
+                    math: 'الرياضيات',
+                    islamic: 'التربية الإسلامية',
+                    activities: 'الأنشطة'
+                };
+            } else if (gradeNum <= 6) {
+                return {
+                    arabic: 'اللغة العربية',
+                    english: 'اللغة الإنجليزية',
+                    math: 'الرياضيات',
+                    science: 'العلوم',
+                    islamic: 'التربية الإسلامية',
+                    social: 'الاجتماعيات'
+                };
+            } else {
+                return {
+                    arabic: 'اللغة العربية',
+                    english: 'اللغة الإنجليزية',
+                    math: 'الرياضيات',
+                    science: 'العلوم',
+                    islamic: 'التربية الإسلامية',
+                    social: 'الاجتماعيات',
+                    computer: 'الحاسوب'
+                };
+            }
+        }
+
+        // دالة للحصول على لون المادة
+        function getSubjectColor(subject) {
+            const colors = {
+                arabic: '#27ae60',
+                english: '#3498db',
+                math: '#e74c3c',
+                science: '#9b59b6',
+                islamic: '#f39c12',
+                social: '#1abc9c',
+                activities: '#e67e22',
+                computer: '#34495e'
+            };
+            return colors[subject] || '#95a5a6';
+        }
+        // دالة لتحديد المستوى الدراسي من اسم العمود
+        function determineGradeLevelFromColumn(columnName) {
+            const gradePatterns = [
+                { pattern: 'أول', level: 1 },
+                { pattern: 'ثاني', level: 2 },
+                { pattern: 'ثالث', level: 3 },
+                { pattern: 'رابع', level: 4 },
+                { pattern: 'خامس', level: 5 },
+                { pattern: 'سادس', level: 6 },
+                { pattern: 'سابع', level: 7 },
+                { pattern: 'ثامن', level: 8 },
+                { pattern: 'تاسع', level: 9 },
+                { pattern: 'عاشر', level: 10 }
+            ];
+
+            for (const grade of gradePatterns) {
+                if (columnName.includes(grade.pattern)) {
+                    return grade.level;
+                }
+            }
+
+            return null;
+        }
+
+        // دالة لتصنيف الأعمدة حسب مفتاحها
+        function classifyColumnByKey(key) {
+            const keyLower = key.toLowerCase();
+
+            // الأعمدة الأساسية
+            const basicPatterns = [
+                'رقم', 'id', 'هوية', 'طالب',
+                'اسم', 'name', 'الطالب',
+                'منطقة', 'region', 'محافظة',
+                'مدرسة', 'school', 'المدرسة',
+                'صف', 'grade', 'class', 'فصل',
+                'جنس', 'gender', 'sex'
+            ];
+
+            for (const pattern of basicPatterns) {
+                if (keyLower.includes(pattern)) {
+                    return 'basic';
+                }
+            }
+
+            // الأعمدة الإحصائية
+            const statsPatterns = [
+                'completed', 'completion', 'status', 'نسبة', 'إكمال', 'حالة',
+                'description', 'وصف', 'مادة', 'مواد', 'subject'
+            ];
+
+            for (const pattern of statsPatterns) {
+                if (keyLower.includes(pattern)) {
+                    return 'stats';
+                }
+            }
+
+            // الأعمدة الخاصة بالمواد الدراسية
+            const subjectPatterns = [
+                'عربي', 'انجليزي', 'رياضيات', 'علوم', 'إسلامية', 'اجتماعيات',
+                'أنشطة', 'حاسوب', 'arabic', 'english', 'math', 'science'
+            ];
+
+            for (const pattern of subjectPatterns) {
+                if (keyLower.includes(pattern)) {
+                    return 'subjects';
+                }
+            }
+
+            // البحث عن أسماء الشهور
+            const monthPatterns = [
+                'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+                'كانون', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+                'تموز', 'آب', 'أيلول', 'تشرين', 'كانون'
+            ];
+
+            for (const pattern of monthPatterns) {
+                if (keyLower.includes(pattern)) {
+                    return 'subjects';
+                }
+            }
+
+            // الافتراضي
+            return 'other';
+        }
+
+        // دالة للحصول على اسم العرض للعمود
+        function getColumnDisplayName(key) {
+            const displayNames = {
+                // الأعمدة الأساسية
+                [selectedMainIdColumn]: 'رقم الهوية',
+                'student': 'الطالب',
+                'الطالب': 'الطالب',
+                'name': 'الاسم',
+                'region': 'المنطقة',
+                'المنطقة': 'المنطقة',
+                'school': 'المدرسة',
+                'المدرسة': 'المدرسة',
+                'grade': 'الصف',
+                'الصف': 'الصف',
+                'gender': 'الجنس',
+                'الجنس': 'الجنس',
+
+                // الأعمدة الإحصائية
+                'completedMonths': 'عدد الأشهر المكتملة',
+                'completionRate': 'نسبة الإكمال %',
+                'status': 'الحالة',
+                'statusDescription': 'وصف الحالة',
+                'completedSubjects': 'عدد المواد المكتملة',
+
+                // معلومات إضافية شائعة
+                'تاريخ الميلاد': 'تاريخ الميلاد',
+                'birthdate': 'تاريخ الميلاد',
+                'age': 'العمر',
+                'العمر': 'العمر',
+                'phone': 'الهاتف',
+                'الهاتف': 'الهاتف',
+                'mobile': 'الجوال',
+                'الجوال': 'الجوال',
+                'email': 'البريد الإلكتروني',
+                'البريد': 'البريد الإلكتروني',
+                'address': 'العنوان',
+                'العنوان': 'العنوان',
+                'nationality': 'الجنسية',
+                'الجنسية': 'الجنسية'
+            };
+
+            return displayNames[key] || key;
+        }
+
+        // دالة لتحديد إذا كان العمود مفعلاً افتراضياً
+        function isColumnDefault(key) {
+            const defaultColumns = [
+                selectedMainIdColumn,
+                'student', 'الطالب', 'name',
+                'region', 'المنطقة',
+                'school', 'المدرسة',
+                'grade', 'الصف',
+                'gender', 'الجنس',
+                'completedMonths',
+                'completionRate',
+                'status'
+            ];
+
+            return defaultColumns.some(col => col === key || getColumnDisplayName(col) === key);
+        }
+
+        // دالة للحصول على قائمة الأعمدة الافتراضية إذا لم تكن هناك بيانات
+        function getDefaultColumnsList() {
+            return [
+                { key: selectedMainIdColumn, name: 'رقم الهوية', category: 'basic', default: true, order: 1 },
+                { key: 'student', name: 'الطالب', category: 'basic', default: true, order: 2 },
+                { key: 'region', name: 'المنطقة', category: 'basic', default: true, order: 3 },
+                { key: 'school', name: 'المدرسة', category: 'basic', default: true, order: 4 },
+                { key: 'grade', name: 'الصف', category: 'basic', default: true, order: 5 },
+                { key: 'gender', name: 'الجنس', category: 'basic', default: true, order: 6 },
+                { key: 'completedMonths', name: 'عدد الأشهر المكتملة', category: 'stats', default: true, order: 7 },
+                { key: 'completionRate', name: 'نسبة الإكمال %', category: 'stats', default: true, order: 8 },
+                { key: 'status', name: 'الحالة', category: 'stats', default: true, order: 9 }
+            ];
+        }
+
+        // دالة لتصنيف الأعمدة
+        function classifyColumns(columns) {
+            columns.forEach(col => {
+                if (!col.category) {
+                    col.category = classifyColumnByKey(col.key);
+                }
+            });
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                basic: 'أساسي',
+                stats: 'إحصائي',
+                subjects: 'مادة'
+            };
+            return labels[category] || category;
+        }
+
+        function setupDragAndDropColumns() {
+            const columnsList = document.getElementById('columnsList');
+            let draggedItem = null;
+
+            // إضافة أحداث السحب لجميع العناصر
+            document.querySelectorAll('.column-item').forEach(item => {
+                item.setAttribute('draggable', 'true');
+
+                item.addEventListener('dragstart', function (e) {
+                    draggedItem = this;
+                    this.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                item.addEventListener('dragend', function () {
+                    this.classList.remove('dragging');
+                    draggedItem = null;
+                    updateColumnOrder();
+                    updateExportPreview();
+                });
+            });
+
+            // أحداث السحب فوق القائمة
+            columnsList.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+
+                const afterElement = getDragAfterElement(columnsList, e.clientY);
+                if (afterElement == null) {
+                    columnsList.appendChild(draggedItem);
+                } else {
+                    columnsList.insertBefore(draggedItem, afterElement);
+                }
+            });
+
+            columnsList.addEventListener('drop', function (e) {
+                e.preventDefault();
+            });
+        }
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.column-item:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function setupCustomizeColumnsEvents() {
+            // تحديث المعاينة عند تغيير أي اختيار
+            document.querySelectorAll('.column-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateExportPreview);
+            });
+
+            // زر تحديد الكل
+            document.getElementById('selectAllColumns').addEventListener('click', function () {
+                document.querySelectorAll('.column-checkbox').forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+                updateExportPreview();
+            });
+
+            // زر إلغاء تحديد الكل
+            document.getElementById('deselectAllColumns').addEventListener('click', function () {
+                document.querySelectorAll('.column-checkbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                updateExportPreview();
+            });
+
+            // زر الترتيب الافتراضي
+            document.getElementById('resetColumnsOrder').addEventListener('click', function () {
+                localStorage.removeItem('exportColumnsConfig');
+                location.reload();
+            });
+
+            // تصفية حسب الحالة
+            document.getElementById('filterByStatus').addEventListener('change', updateExportPreview);
+            document.getElementById('filterByCompletion').addEventListener('change', updateExportPreview);
+
+            // زر التصدير
+            document.getElementById('applyCustomExport').addEventListener('click', function () {
+                exportWithCustomColumns();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('customizeColumnsModal'));
+                modal.hide();
+            });
+
+            // عند إغلاق النافذة، إزالتها من DOM
+            document.getElementById('customizeColumnsModal').addEventListener('hidden.bs.modal', function () {
+                this.remove();
+            });
+        }
+
+        function updateColumnOrder() {
+            const columns = [];
+            document.querySelectorAll('.column-item').forEach((item, index) => {
+                const key = item.getAttribute('data-key');
+                const category = item.getAttribute('data-category');
+                const checkbox = item.querySelector('.column-checkbox');
+                const label = item.querySelector('label').textContent.trim();
+
+                columns.push({
+                    key: key,
+                    name: label,
+                    category: category,
+                    selected: checkbox.checked,
+                    order: index + 1
+                });
+            });
+
+            // حفظ في localStorage إذا كان مفعلاً
+            if (document.getElementById('saveColumnsConfig').checked) {
+                localStorage.setItem('exportColumnsConfig', JSON.stringify(columns));
+            }
+        }
+
+        function updateExportPreview() {
+            updateColumnOrder();
+
+            // جمع الأعمدة المحددة
+            const selectedColumns = [];
+            document.querySelectorAll('.column-item').forEach(item => {
+                const checkbox = item.querySelector('.column-checkbox');
+                if (checkbox.checked) {
+                    const key = item.getAttribute('data-key');
+                    const label = item.querySelector('label').textContent.trim();
+                    selectedColumns.push({ key, label });
+                }
+            });
+
+            // تطبيق الفلاتر
+            const filterStatus = document.getElementById('filterByStatus').value;
+            const filterCompletion = document.getElementById('filterByCompletion').value;
+
+            let filteredCount = mergedAllData.length;
+            if (filterStatus !== 'all' || filterCompletion !== 'all') {
+                filteredCount = mergedAllData.filter(student => {
+                    // تصفية حسب الحالة
+                    const studentStatus = determineStudentStatus(student.monthStats || {});
+                    if (filterStatus !== 'all' && studentStatus.status !== filterStatus) {
+                        return false;
+                    }
+
+                    // تصفية حسب نسبة الإكمال
+                    if (filterCompletion !== 'all') {
+                        const completionRate = student.monthStats ?
+                            Math.round((student.monthStats.completedMonths / student.monthStats.totalMonths) * 100) : 0;
+
+                        if (filterCompletion === '100' && completionRate !== 100) return false;
+                        if (filterCompletion === '75' && completionRate < 75) return false;
+                        if (filterCompletion === '50' && completionRate < 50) return false;
+                    }
+
+                    return true;
+                }).length;
+            }
+
+            // تحديث المعاينة
+            const previewHtml = `
+        <div class="small">
+            <div class="mb-2">
+                <strong>عدد الأعمدة:</strong> ${selectedColumns.length} عمود
+            </div>
+            <div class="mb-2">
+                <strong>عدد الطلاب:</strong> ${filteredCount} طالب (بعد التصفية)
+            </div>
+            <div class="mb-2">
+                <strong>الأعمدة المحددة:</strong>
+                <div style="max-height: 150px; overflow-y: auto; margin-top: 5px;">
+                    ${selectedColumns.map(col =>
+                `<span class="badge bg-light text-dark mb-1 me-1">${col.label}</span>`
+            ).join('')}
+                </div>
+            </div>
+            <div class="text-muted mt-2">
+                <i class="fas fa-info-circle me-1"></i>
+                سيتم تصدير البيانات حسب هذه الإعدادات
+            </div>
+        </div>
+    `;
+
+            document.getElementById('exportPreview').innerHTML = previewHtml;
+        }
+
+        function generateExportPreview() {
+            return `
+        <div class="text-center text-muted">
+            <i class="fas fa-spinner fa-spin me-2"></i>
+            جاري تحضير المعاينة...
+        </div>
+    `;
+        }
+
+        function exportWithCustomColumns() {
+            showProgress('جاري تحضير التصدير المخصص...', 0);
+
+            // جمع الأعمدة المحددة وترتيبها
+            const exportColumns = [];
+            document.querySelectorAll('.column-item').forEach(item => {
+                const checkbox = item.querySelector('.column-checkbox');
+                if (checkbox.checked) {
+                    const key = item.getAttribute('data-key');
+                    const label = item.querySelector('label').textContent.trim();
+                    exportColumns.push({ key, label });
+                }
+            });
+
+            if (exportColumns.length === 0) {
+                showAlert('warning', 'لا توجد أعمدة', 'يرجى تحديد أعمدة للتصدير');
+                hideProgress();
+                return;
+            }
+
+            // تطبيق الفلاتر
+            const filterStatus = document.getElementById('filterByStatus').value;
+            const filterCompletion = document.getElementById('filterByCompletion').value;
+            const includeSummaryRow = document.getElementById('includeSummaryRow').checked;
+
+            let filteredData = mergedAllData;
+            if (filterStatus !== 'all' || filterCompletion !== 'all') {
+                filteredData = mergedAllData.filter(student => {
+                    // تصفية حسب الحالة
+                    const studentStatus = determineStudentStatus(student.monthStats || {});
+                    if (filterStatus !== 'all' && studentStatus.status !== filterStatus) {
+                        return false;
+                    }
+
+                    // تصفية حسب نسبة الإكمال
+                    if (filterCompletion !== 'all') {
+                        const monthStats = student.monthStats || {
+                            totalMonths: monthlyGrades.length,
+                            completedMonths: 0
+                        };
+                        const completionRate = Math.round((monthStats.completedMonths / monthStats.totalMonths) * 100);
+
+                        if (filterCompletion === '100' && completionRate !== 100) return false;
+                        if (filterCompletion === '75' && completionRate < 75) return false;
+                        if (filterCompletion === '50' && completionRate < 50) return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            showProgress('جاري تحويل البيانات...', 30);
+
+            // تحضير البيانات للتصدير
+            const exportData = filteredData.map(student => {
+                const row = {};
+
+                exportColumns.forEach(col => {
+                    // تحويل مفتاح العمود إلى القيمة المناسبة
+                    const value = getStudentValueForColumn(student, col.key);
+                    row[col.label] = value !== undefined ? value : '';
+                });
+
+                return row;
+            });
+
+            // إضافة صف الإحصائيات إذا كان مفعلاً
+            if (includeSummaryRow) {
+                const summaryRow = {};
+                exportColumns.forEach((col, index) => {
+                    if (index === 0) {
+                        summaryRow[col.label] = 'إحصائيات التصدير المخصص';
+                    } else if (index === 1) {
+                        summaryRow[col.label] = `عدد الطلاب: ${exportData.length}`;
+                    } else if (index === 2) {
+                        const completedStudents = exportData.filter(row =>
+                            row[exportColumns.find(c => c.key.includes('status'))?.label] === 'مكتمل'
+                        ).length;
+                        summaryRow[col.label] = `مكتملون: ${completedStudents}`;
+                    } else if (index === 3) {
+                        summaryRow[col.label] = `تاريخ: ${new Date().toLocaleString('ar-SA')}`;
+                    } else {
+                        summaryRow[col.label] = '---';
+                    }
+                });
+                exportData.unshift(summaryRow);
+            }
+
+            showProgress('جاري إنشاء ملف Excel...', 60);
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData, { header: exportColumns.map(c => c.label) });
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'البيانات المخصصة');
+
+            // إضافة ورقة إضافية لإعدادات التصدير
+            const settingsSheet = createExportSettingsSheet(exportColumns, filteredData.length);
+            XLSX.utils.book_append_sheet(workbook, settingsSheet, 'إعدادات التصدير');
+
+            showProgress('جاري تنزيل الملف...', 90);
+
+            const fileName = `تصدير_مخصص_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+
+            showProgress('تم التصدير بنجاح!', 100);
+
+            setTimeout(() => {
+                hideProgress();
+                showAlert('success', 'تم التصدير المخصص',
+                    `تم تصدير ${formatNumber(filteredData.length)} سجل بـ ${exportColumns.length} عمود<br>
+             حسب الإعدادات المخصصة`);
+            }, 500);
+        }
+
+        function getStudentValueForColumn(student, columnKey) {
+            // البحث عن القيمة مباشرة من الطالب
+            if (student[columnKey] !== undefined) {
+                return student[columnKey];
+            }
+
+            // البحث في الأسماء البديلة
+            const alternativeKeys = getAlternativeColumnKeys(columnKey);
+            for (const altKey of alternativeKeys) {
+                if (student[altKey] !== undefined) {
+                    return student[altKey];
+                }
+            }
+
+            // التعامل مع الأعمدة الخاصة
+            switch (columnKey) {
+                case 'student':
+                    return student['الطالب'] || student['الاسم'] || student['name'] || '';
+                case 'region':
+                    return student['المنطقة التعليمية'] || student['region'] || student['محافظة'] || '';
+                case 'school':
+                    return student['المدرسة'] || student['school'] || student['اسم المدرسة'] || '';
+                case 'grade':
+                    return student['الصف'] || student['الفصل'] || student['grade'] || student['class'] || '';
+                case 'gender':
+                    return student['الجنس'] || student['sex'] || student['النوع'] || '';
+                case 'completedMonths':
+                    const monthStats = student.monthStats || { totalMonths: 0, completedMonths: 0 };
+                    return `${monthStats.completedMonths}/${monthStats.totalMonths}`;
+                case 'completionRate':
+                    const stats = student.monthStats || { totalMonths: 0, completedMonths: 0 };
+                    return stats.totalMonths > 0 ?
+                        Math.round((stats.completedMonths / stats.totalMonths) * 100) : 0;
+                case 'status':
+                    const status = determineStudentStatus(student.monthStats || {});
+                    return status.status;
+                case 'statusDescription':
+                    const statusDesc = determineStudentStatus(student.monthStats || {});
+                    return statusDesc.description;
+                case 'completedSubjects':
+                    const subStats = student.monthStats || { totalSubjects: 0, completedSubjects: 0 };
+                    return `${subStats.completedSubjects}/${subStats.totalSubjects}`;
+                default:
+                    return '';
+            }
+        }
+
+        // دالة للحصول على المفاتيح البديلة للعمود
+        function getAlternativeColumnKeys(columnKey) {
+            const alternatives = {
+                'رقم الهوية': [selectedMainIdColumn, 'id', 'رقم الطالب', 'student_id'],
+                'الطالب': ['name', 'الاسم', 'اسم الطالب'],
+                'المنطقة': ['region', 'محافظة', 'المحافظة', 'المنطقة التعليمية'],
+                'المدرسة': ['school', 'اسم المدرسة'],
+                'الصف': ['grade', 'class', 'الفصل'],
+                'الجنس': ['gender', 'sex', 'النوع'],
+                'تاريخ الميلاد': ['birthdate', 'birthday', 'تاريخ الولادة'],
+                'العمر': ['age'],
+                'الهاتف': ['phone', 'telephone', 'رقم الهاتف'],
+                'الجوال': ['mobile', 'cellphone', 'رقم الجوال'],
+                'البريد الإلكتروني': ['email', 'mail'],
+                'العنوان': ['address', 'location'],
+                'الجنسية': ['nationality', 'بلد', 'البلد']
+            };
+
+            return alternatives[columnKey] || [];
+        }
+
+        function createExportSettingsSheet(columns, recordCount) {
+            const settingsData = [
+                ['إعدادات التصدير المخصص', '', ''],
+                ['تاريخ التصدير', new Date().toLocaleString('ar-SA'), ''],
+                ['عدد السجلات', recordCount, ''],
+                ['عدد الأعمدة', columns.length, ''],
+                ['', '', ''],
+                ['قائمة الأعمدة المصدرة', 'ترتيب', 'نوع'],
+                ...columns.map((col, index) => [
+                    col.label,
+                    index + 1,
+                    getColumnCategory(col.key)
+                ]),
+                ['', '', ''],
+                ['إحصائيات التصفية', 'القيمة', ''],
+                ['تصفية حسب الحالة', document.getElementById('filterByStatus').value, ''],
+                ['تصفية حسب الإكمال', document.getElementById('filterByCompletion').value, ''],
+                ['تضمين صف الإحصائيات', document.getElementById('includeSummaryRow').checked ? 'نعم' : 'لا', '']
+            ];
+
+            return XLSX.utils.aoa_to_sheet(settingsData);
+        }
+
+        function getColumnCategory(key) {
+            if (key === selectedMainIdColumn ||
+                ['student', 'region', 'school', 'grade', 'gender'].includes(key)) {
+                return 'أساسي';
+            }
+
+            if (['completedMonths', 'completionRate', 'status', 'statusDescription', 'completedSubjects'].includes(key)) {
+                return 'إحصائي';
+            }
+
+            return 'درجة مادة';
+        }
+
+        // ========== الدوال المساعدة ==========
+
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function convertToNumber(value) {
+            if (value === null || value === undefined || value === '') {
+                return null;
+            }
+
+            if (typeof value === 'number') {
+                return value;
+            }
+
+            const str = String(value).trim();
+            const numericStr = str.replace(/[^\d.-]/g, '');
+            const num = parseFloat(numericStr);
+
+            if (isNaN(num)) {
+                const digitsOnly = str.replace(/\D/g, '');
+                if (digitsOnly.length > 0) {
+                    return parseInt(digitsOnly, 10);
+                }
+                return null;
+            }
+
+            return num;
+        }
+
+        function setupDragAndDrop(uploadArea, fileInput, fileNameElement) {
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.remove('dragover');
+                }, false);
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            }, false);
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function showProgress(text, percent) {
+            progressContainer.style.display = 'block';
+            progressText.textContent = text;
+            progressPercent.textContent = `${Math.round(percent)}%`;
+            progressBar.style.width = `${percent}%`;
+            progressBar.setAttribute('aria-valuenow', percent);
+        }
+
+        function hideProgress() {
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+            }, 500);
+        }
+
+        function showAlert(type, title, message, isHtml = false) {
+            const alertId = 'alert-' + Date.now();
+
+            let alertHtml;
+            if (isHtml) {
+                alertHtml = `
+                        <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert" style="max-height: 400px; overflow-y: auto;">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                            ${message}
+                        </div>
+                    `;
+            } else {
+                alertHtml = `
+                        <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} fa-lg mt-1"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="alert-heading mb-1">${title}</h6>
+                                    <p class="mb-0 small">${message}</p>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    `;
+            }
+
+            alertContainer.insertAdjacentHTML('afterbegin', alertHtml);
+
+            if (type !== 'danger') {
+                setTimeout(() => {
+                    const alertElement = document.getElementById(alertId);
+                    if (alertElement) {
+                        const bsAlert = new bootstrap.Alert(alertElement);
+                        bsAlert.close();
+                    }
+                }, 7000);
+            }
+        }
+
+        function resetApplication() {
+            if (confirm('هل تريد إعادة تعيين جميع البيانات؟ سيتم حذف جميع الملفات والشهور.')) {
+                // إعادة تعيين جميع المتغيرات
+                mainFileData = null;
+                mainFileColumns = [];
+                selectedMainIdColumn = null;
+                monthlyGrades = [];
+                currentMonthIndex = 0;
+                mergedAllData = [];
+                studentsWithoutMainFile = [];
+
+                // إعادة تعيين الواجهة
+                mainFileName.textContent = 'لم يتم اختيار ملف';
+                mainFileName.style.color = '';
+                mainFileCountBadge.textContent = '0 سجل';
+                mainFileInput.value = '';
+                mainFileIdColumnSelector.style.display = 'none';
+                mainFileColumnsPreview.style.display = 'none';
+                mainFileIdOptions.innerHTML = '';
+
+                // حذف جميع شهور الدرجات
+                monthlyGradesContainer.innerHTML = `
+                        <div class="text-center text-muted" id="noMonthsMessage">
+                            <i class="fas fa-calendar-alt fa-2x mb-2"></i><br>
+                            لم يتم إضافة أي شهر بعد. اضغط على "إضافة شهر جديد"
+                        </div>
+                    `;
+                gradesSummary.style.display = 'none';
+
+                // إعادة تعيين الأزرار
+                mergeButton.disabled = true;
+                previewMergeButton.disabled = true;
+                addMonthButton.disabled = true;
+                mergeSettingsSection.style.display = 'none';
+                mergedResultsSection.style.display = 'none';
+                monthlyFilters.style.display = 'none';
+
+                // مسح التنبيهات
+                alertContainer.innerHTML = '';
+
+                showAlert('info', 'تم إعادة التعيين', 'يمكنك الآن تحميل الملفات من جديد');
+            }
+        }
+
+        // رسالة ترحيب
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            showAlert('info', 'مرحباً في نظام دمج الدرجات الشهرية',
+                'يمكنك رفع ملف الطلاب الرئيسي ثم إضافة ملفات درجات متعددة لشهور مختلفة. النظام سيدمجها جميعاً في ملف واحد.');
+        });
+    </script>
+</body>
+</html></html>
