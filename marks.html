@@ -1486,6 +1486,96 @@
                 </div>
             </div>
 
+            <!-- بحث سريع عن طالب -->
+            <div class="row mb-3" id="searchSection" style="display: none;">
+                <div class="col-lg-8 col-md-9 mb-2">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="searchStudentInput" placeholder="ابحث برقم الهوية أو الاسم أو جزء منه">
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-3 d-flex gap-2">
+                    <button class="btn btn-info w-100" id="searchStudentButton"><i class="fas fa-search me-1"></i> بحث</button>
+                    <button class="btn btn-secondary w-100" id="clearSearchButton"><i class="fas fa-times me-1"></i> مسح البحث</button>
+                </div>
+                <div class="col-12 mt-2">
+                    <small class="text-muted" id="searchResultSummary"></small>
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة عن النتائج -->
+            <div class="row mb-3" id="statsSection" style="display: none;">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card blue">
+                        <div class="stats-number" id="statsTotalStudents">0</div>
+                        <div class="stats-label">الطلاب المعروضون</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card green">
+                        <div class="stats-number" id="statsCompletedStudents">0</div>
+                        <div class="stats-label">طلاب متقدمين لجميع الأشهر</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card orange">
+                        <div class="stats-number" id="statsAvgCompletion">0%</div>
+                        <div class="stats-label">متوسط اكتمال الأشهر</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card purple">
+                        <div class="stats-number" id="statsAvgTestsAttempted">0</div>
+                        <div class="stats-label">متوسط الاختبارات المتقدمة</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3" id="statusStatsSection" style="display: none;">
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="stats-card green">
+                        <div class="stats-number" id="statsStatusAllMonths">0</div>
+                        <div class="stats-label">متقدم لجميع الأشهر</div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="stats-card orange">
+                        <div class="stats-number" id="statsStatusPartial">0</div>
+                        <div class="stats-label">متقدم لكن غير متم</div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="stats-card red">
+                        <div class="stats-number" id="statsStatusNotStarted">0</div>
+                        <div class="stats-label">غير متقدم لاي اختبار</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3" id="monthlyStatsSection" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">إحصائيات كل شهر</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>الشهر</th>
+                                            <th>طلاب متقدمين</th>
+                                            <th>طلاب مكتملين</th>
+                                            <th>طلاب غير متقدمين</th>
+                                            <th>نسبة المكتملين</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="monthlyStatsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- أزرار التحكم -->
             <div class="row mb-3">
                 <div class="col-12 text-center">
@@ -1583,6 +1673,8 @@
         let monthlyGrades = []; // مصفوفة تحتوي على بيانات جميع الشهور
         let currentMonthIndex = 0;
 
+        const MAX_DISPLAY_ROWS = 500;
+
         // البيانات المدمجة
         let mergedAllData = [];
         let studentsWithoutMainFile = [];
@@ -1623,7 +1715,23 @@
         const exportCustomMonths = document.getElementById('exportCustomMonths');
 
         const customizeExportColumns = document.getElementById('customizeExportColumns');
-        
+
+        const searchStudentInput = document.getElementById('searchStudentInput');
+        const searchStudentButton = document.getElementById('searchStudentButton');
+        const clearSearchButton = document.getElementById('clearSearchButton');
+        const searchResultSummary = document.getElementById('searchResultSummary');
+
+        const statsSection = document.getElementById('statsSection');
+        const statsTotalStudents = document.getElementById('statsTotalStudents');
+        const statsCompletedStudents = document.getElementById('statsCompletedStudents');
+        const statsAvgCompletion = document.getElementById('statsAvgCompletion');
+        const statsAvgTestsAttempted = document.getElementById('statsAvgTestsAttempted');
+        const statusStatsSection = document.getElementById('statusStatsSection');
+        const statsStatusAllMonths = document.getElementById('statsStatusAllMonths');
+        const statsStatusPartial = document.getElementById('statsStatusPartial');
+        const statsStatusNotStarted = document.getElementById('statsStatusNotStarted');
+        const monthlyStatsSection = document.getElementById('monthlyStatsSection');
+        const monthlyStatsBody = document.getElementById('monthlyStatsBody');
 
         const alertContainer = document.getElementById('alertContainer');
         const progressContainer = document.getElementById('progressContainer');
@@ -1943,6 +2051,10 @@
                 </div>
             </div>
         </div>
+        <div class="mb-3">
+            <label class="form-label small">اسم الاختبار</label>
+            <input type="text" class="form-control form-control-sm month-custom-name" id="${monthId}_custom_name" value="${monthName}" placeholder="اكتب اسم الاختبار هنا">
+        </div>
         <div class="file-upload-area month-upload-area" id="${monthId}_upload">
             <div class="upload-icon">
                 <i class="fas fa-file-upload"></i>
@@ -1985,6 +2097,19 @@
                 handleMonthFileSelect(e, monthId, monthName, monthNumber);
             });
 
+            const customNameInput = document.getElementById(`${monthId}_custom_name`);
+            if (customNameInput) {
+                customNameInput.addEventListener('input', () => {
+                    const monthIndex = monthlyGrades.findIndex(m => m.id === monthId);
+                    if (monthIndex !== -1) {
+                        monthlyGrades[monthIndex].customTestName = customNameInput.value.trim() || monthName;
+                        if (mergedAllData && mergedAllData.length > 0) {
+                            displayMergedResults(mergedAllData);
+                        }
+                    }
+                });
+            }
+
             // الحل: استخدام event delegation بدلاً من البحث عن زر محدد
             uploadArea.addEventListener('click', function (e) {
                 if (e.target.classList.contains('remove-month-btn') ||
@@ -2002,6 +2127,7 @@
             monthlyGrades.push({
                 id: monthId,
                 name: monthName,
+                customTestName: monthName,
                 number: monthNumber,
                 data: null,
                 columns: [],
@@ -2790,11 +2916,15 @@ window.addEventListener('DOMContentLoaded', function() {
                 const studentRecord = {
                     ...studentData,
                     idNum: idNum,
+                    testsAttemptedCount: 0,
+                    testsAttendedNames: '',
                     monthStats: {
                         totalMonths: monthlyGrades.length,
                         completedMonths: 0,
-                        totalSubjects: monthlyGrades.length * 4, // 4 مواد لكل شهر
+                        totalSubjects: 0,
                         completedSubjects: 0,
+                        testsAttemptedCount: 0,
+                        testsAttendedNames: [],
                         monthsStatus: {} // حالة كل شهر
                     }
                 };
@@ -2803,88 +2933,226 @@ window.addEventListener('DOMContentLoaded', function() {
                 monthlyGrades.forEach(month => {
                     const monthNumber = month.number;
                     const monthData = studentData.mergedData[monthNumber] || {};
+                    const monthName = getTestName(month);
 
-                    // حساب إحصائيات هذا الشهر
-                    const monthSubjects = ['arabic', 'english', 'math', 'science'];
+                    const subjectKeys = getSubjectKeysForStudentAndMonth(studentRecord, month);
                     let monthCompletedSubjects = 0;
+                    const expectedSubjects = getExpectedSubjectCountByGrade(studentRecord['الصف'] || studentRecord['grade'] || '', subjectKeys);
 
-                    monthSubjects.forEach(subject => {
-                        const columnName = getMergedColumnName(subject, month.name, monthNumber);
+                    subjectKeys.forEach(subject => {
+                        const columnName = getMergedColumnName(subject, monthName, month.number);
                         const gradeValue = monthData[subject];
                         studentRecord[columnName] = gradeValue !== undefined ? gradeValue : null;
 
-                        // زيادة عدد المواد المكتملة إذا كانت هناك درجة
                         if (gradeValue !== undefined && gradeValue !== null) {
                             studentRecord.monthStats.completedSubjects++;
                             monthCompletedSubjects++;
                         }
                     });
 
-                    // تحديد حالة الشهر
-                    const monthStatus = monthCompletedSubjects === 4 ? 'مكتمل' :
-                        monthCompletedSubjects === 0 ? 'بدون درجات' : 'ناقص';
+                    // إذا لم تكن هناك أعمدة مكتشفة، حافظ على الأعمدة المتوقعة فارغة
+                    if (subjectKeys.length === 0 && expectedSubjects > 0) {
+                        const defaultSubjects = ['arabic', 'english', 'math', 'science'];
+                        defaultSubjects.slice(0, expectedSubjects).forEach(subject => {
+                            const columnName = getMergedColumnName(subject, monthName, month.number);
+                            if (!(columnName in studentRecord)) {
+                                studentRecord[columnName] = null;
+                            }
+                        });
+                    }
+
+                    const monthStatus = monthCompletedSubjects === expectedSubjects && expectedSubjects > 0 ? 'مكتمل' :
+                        monthCompletedSubjects === 0 ? 'غير متقدم' : 'متقدم لكن غير مكتمل';
+
+                    const statusColumnName = `حالة ${monthName}`;
+                    studentRecord[statusColumnName] = monthStatus;
 
                     studentRecord.monthStats.monthsStatus[monthNumber] = {
                         status: monthStatus,
                         completed: monthCompletedSubjects,
-                        total: 4
+                        total: expectedSubjects
                     };
 
-                    // زيادة عدد الأشهر المكتملة إذا كان الشهر مكتملاً
-                    if (monthCompletedSubjects === 4) {
+                    studentRecord.monthStats.totalSubjects += expectedSubjects;
+                    if (monthCompletedSubjects > 0) {
+                        studentRecord.monthStats.testsAttemptedCount++;
+                        studentRecord.monthStats.testsAttendedNames.push(monthName);
+                    }
+
+                    if (monthCompletedSubjects === expectedSubjects && expectedSubjects > 0) {
                         studentRecord.monthStats.completedMonths++;
                     }
                 });
+
+                studentRecord.testsAttemptedCount = studentRecord.monthStats.testsAttemptedCount;
+                studentRecord.testsAttendedNames = studentRecord.monthStats.testsAttendedNames.join(', ');
+                studentRecord._searchText = buildStudentSearchText(studentRecord);
 
                 mergedData.push(studentRecord);
             }
 
             return mergedData;
         }
-        function determineStudentStatus(monthStats) {
-            const { totalMonths, completedMonths, completedSubjects, totalSubjects } = monthStats;
 
-            if (completedSubjects === 0) {
+        function getTestName(month) {
+            return month.customTestName && month.customTestName.trim() !== '' ? month.customTestName.trim() : month.name;
+        }
+
+        function buildStudentSearchText(studentRecord) {
+            const idValue = String(studentRecord[selectedMainIdColumn] || studentRecord.originalId || '').toLowerCase();
+            const nameParts = [
+                studentRecord['الطالب'],
+                studentRecord['الاسم'],
+                studentRecord['name'],
+                studentRecord['اسم الطالب'],
+                studentRecord['fullName']
+            ].filter(Boolean).join(' ').toLowerCase();
+            return `${idValue} ${nameParts}`;
+        }
+
+        function getSubjectKeysForStudentAndMonth(student, month) {
+            const availableKeys = Object.keys(month.subjectColumns || {}).filter(key =>
+                ['arabic', 'english', 'math', 'science'].includes(key)
+            );
+
+            const order = ['arabic', 'math', 'english', 'science'];
+            availableKeys.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+
+            const gradeNum = extractGradeNumber(student['الصف'] || student['grade'] || '');
+            if (gradeNum <= 2) {
+                return availableKeys.slice(0, Math.min(3, availableKeys.length));
+            }
+
+            return availableKeys.length > 0 ? availableKeys : ['arabic', 'english', 'math', 'science'];
+        }
+
+        function updateStatistics(data) {
+            if (!statsSection) return;
+
+            const totalStudents = data.length;
+            let completedStudents = 0;
+            let totalCompletion = 0;
+            let totalTestsAttempted = 0;
+            const statusCounts = {
+                allMonths: 0,
+                partial: 0,
+                notStarted: 0
+            };
+
+            data.forEach(student => {
+                const stats = student.monthStats || {
+                    totalMonths: monthlyGrades.length,
+                    completedMonths: 0,
+                    completedSubjects: 0,
+                    totalSubjects: 0,
+                    testsAttemptedCount: 0,
+                    testsAttendedNames: []
+                };
+                const status = determineStudentStatus(stats).status;
+                const attemptedAllMonths = stats.testsAttemptedCount === stats.totalMonths && stats.totalMonths > 0;
+                if (attemptedAllMonths) {
+                    completedStudents++;
+                    statusCounts.allMonths++;
+                } else if (status === 'متقدم لكن غير متم لجميع اختبارات الأشهر' || status === 'متقدم لجميع الأشهر لكن يوجد نقص في بعض المواد') {
+                    statusCounts.partial++;
+                } else if (status === 'غير متقدم لاي اختبار') {
+                    statusCounts.notStarted++;
+                }
+
+                totalCompletion += stats.totalMonths > 0 ? (stats.completedMonths / stats.totalMonths) * 100 : 0;
+                totalTestsAttempted += student.testsAttemptedCount || 0;
+            });
+
+            const avgCompletion = totalStudents > 0 ? Math.round(totalCompletion / totalStudents) : 0;
+            const avgTests = totalStudents > 0 ? Math.round(totalTestsAttempted / totalStudents) : 0;
+
+            statsTotalStudents.textContent = formatNumber(totalStudents);
+            statsCompletedStudents.textContent = formatNumber(completedStudents);
+            statsAvgCompletion.textContent = `${avgCompletion}%`;
+            statsAvgTestsAttempted.textContent = formatNumber(avgTests);
+            statsStatusAllMonths.textContent = formatNumber(statusCounts.allMonths);
+            statsStatusPartial.textContent = formatNumber(statusCounts.partial);
+            statsStatusNotStarted.textContent = formatNumber(statusCounts.notStarted);
+            statsSection.style.display = totalStudents > 0 ? 'flex' : 'none';
+            statusStatsSection.style.display = totalStudents > 0 ? 'flex' : 'none';
+
+            if (!monthlyStatsBody) return;
+            monthlyStatsBody.innerHTML = '';
+            const monthRows = monthlyGrades.map(month => {
+                let attempted = 0;
+                let completed = 0;
+                let notStarted = 0;
+                data.forEach(student => {
+                    const monthInfo = student.monthStats?.monthsStatus?.[month.number];
+                    if (!monthInfo) {
+                        notStarted++;
+                        return;
+                    }
+
+                    if (monthInfo.completed === 0) {
+                        notStarted++;
+                    } else {
+                        attempted++;
+                    }
+                    if (monthInfo.total > 0 && monthInfo.completed === monthInfo.total) {
+                        completed++;
+                    }
+                });
+                const completedPercent = totalStudents > 0 ? Math.round((completed / totalStudents) * 100) : 0;
+                return `<tr>
+                    <td>${getTestName(month)}</td>
+                    <td>${formatNumber(attempted)}</td>
+                    <td>${formatNumber(completed)}</td>
+                    <td>${formatNumber(notStarted)}</td>
+                    <td>${completedPercent}%</td>
+                </tr>`;
+            });
+
+            monthlyStatsBody.innerHTML = monthRows.join('');
+            monthlyStatsSection.style.display = totalStudents > 0 ? 'block' : 'none';
+        }
+
+        function getExpectedSubjectCountByGrade(gradeText, subjectKeys) {
+            const gradeNum = extractGradeNumber(gradeText);
+            if (gradeNum <= 2) {
+                return subjectKeys.length > 0 ? Math.min(3, subjectKeys.length) : 3;
+            }
+            return subjectKeys.length > 0 ? subjectKeys.length : 4;
+        }
+        function determineStudentStatus(monthStats) {
+            const { totalMonths = 0, completedMonths = 0, completedSubjects = 0, totalSubjects = 0 } = monthStats;
+
+            if (completedSubjects === 0 || totalSubjects === 0) {
                 return {
-                    status: 'بدون درجات',
+                    status: 'غير متقدم لاي اختبار',
                     icon: '❌',
                     color: '#e74c3c',
-                    description: 'لا يوجد درجات في أي مادة'
+                    description: 'لم يتقدم للامتحان في أي مادة'
                 };
             }
 
-            if (completedMonths === totalMonths) {
+            if (completedMonths === totalMonths && totalMonths > 0) {
                 if (completedSubjects === totalSubjects) {
                     return {
-                        status: 'مكتمل',
+                        status: 'متقدم لجميع الأشهر',
                         icon: '✅',
                         color: '#27ae60',
-                        description: 'مكتمل جميع المواد في جميع الأشهر'
-                    };
-                } else {
-                    return {
-                        status: 'ناقص جزئيًا',
-                        icon: '⚠️',
-                        color: '#f39c12',
-                        description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                        description: 'متقدم لجميع الأشهر ومكتمل جميع المواد'
                     };
                 }
-            }
-
-            if (completedMonths === 0) {
                 return {
-                    status: 'ناقص',
-                    icon: '📝',
-                    color: '#3498db',
-                    description: `له درجات في ${completedSubjects} مادة فقط`
+                    status: 'متقدم لجميع الأشهر لكن يوجد نقص في بعض المواد',
+                    icon: '⚠️',
+                    color: '#f39c12',
+                    description: 'متقدم لجميع الأشهر لكنه لم يكمل جميع المواد'
                 };
             }
 
             return {
-                status: 'ناقص جزئي',
+                status: 'متقدم لكن غير متم لجميع اختبارات الأشهور',
                 icon: '📊',
                 color: '#9b59b6',
-                description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                description: `متقدم في ${completedMonths}/${totalMonths} شهر و${completedSubjects}/${totalSubjects} مادة`
             };
         }
 
@@ -2912,6 +3180,11 @@ window.addEventListener('DOMContentLoaded', function() {
         }
 
         function displayMergedResults(data) {
+            // عرض قسم البحث عندما تتوفر نتائج دمج
+            if (mergedAllData && mergedAllData.length > 0) {
+                document.getElementById('searchSection').style.display = 'flex';
+            }
+
             // إنشاء الرأس
             mergedResultsHeader.innerHTML = '';
 
@@ -2924,7 +3197,9 @@ window.addEventListener('DOMContentLoaded', function() {
         { key: 'grade', name: 'الصف', width: '80px' },
         { key: 'gender', name: 'الجنس', width: '80px' },
         { key: 'completedMonths', name: 'الأشهر المكتملة', width: '120px' },
-        { key: 'status', name: 'الحالة', width: '150px' }
+        { key: 'status', name: 'الحالة', width: '150px' },
+        { key: 'testsAttempted', name: 'عدد الاختبارات المتقدمة', width: '140px' },
+        { key: 'attendedTests', name: 'الاختبارات المتقدمة', width: '180px' }
     ];
 
     // إضافة الأعمدة الأساسية
@@ -2938,12 +3213,13 @@ window.addEventListener('DOMContentLoaded', function() {
 
             // إضافة أعمدة المواد لكل شهر
             monthlyGrades.forEach(month => {
+                const monthName = getTestName(month);
                 const subjects = ['عربي', 'إنجليزي', 'رياضيات', 'علوم'];
                 subjects.forEach(subject => {
                     const th = document.createElement('th');
                     const columnName = getMergedColumnName(
                         getSubjectKey(subject),
-                        month.name,
+                        monthName,
                         month.number
                     );
                     th.textContent = columnName;
@@ -2952,24 +3228,28 @@ window.addEventListener('DOMContentLoaded', function() {
                     th.style.width = '100px';
                     th.style.textAlign = 'center';
 
-                    // إضافة تلميح بالشهر
                     const tooltip = document.createElement('div');
                     tooltip.className = 'tooltip-month';
-                    tooltip.textContent = `شهر: ${month.name}`;
+                    tooltip.textContent = `الاختبار: ${monthName}`;
                     th.appendChild(tooltip);
 
                     mergedResultsHeader.appendChild(th);
                 });
+
+                const statusTh = document.createElement('th');
+                statusTh.textContent = `حالة ${monthName}`;
+                statusTh.className = 'merged-subject-header';
+                statusTh.style.width = '120px';
+                statusTh.style.textAlign = 'center';
+                mergedResultsHeader.appendChild(statusTh);
             });
 
             // ملء البيانات
             mergedResultsBody.innerHTML = '';
-            const displayData = data.slice(0, 20); // عرض أول 20 سجل فقط للمعاينة
+            const displayData = data.length > MAX_DISPLAY_ROWS ? data.slice(0, MAX_DISPLAY_ROWS) : data;
+            const rowFragments = [];
 
-            displayData.forEach((student, index) => {
-                const row = document.createElement('tr');
-
-                // تحديد حالة الطالب
+            displayData.forEach((student) => {
                 const studentStatus = determineStudentStatus(student.monthStats || {
                     totalMonths: monthlyGrades.length,
                     completedMonths: 0,
@@ -2977,84 +3257,75 @@ window.addEventListener('DOMContentLoaded', function() {
                     completedSubjects: 0
                 });
 
-                // البيانات الأساسية
                 const idValue = student[selectedMainIdColumn] || student.originalId || '';
                 const studentName = student['الطالب'] || student['الاسم'] || student['name'] || '';
                 const region = student['المنطقة التعليمية'] || student['region'] || '';
                 const school = student['المدرسة'] || student['school'] || '';
                 const grade = student['الصف'] || student['grade'] || '';
                 const gender = student['الجنس'] || '';
-
-                // حساب الأشهر المكتملة
                 const completedMonths = student.monthStats ? student.monthStats.completedMonths : 0;
                 const totalMonths = monthlyGrades.length;
+                const testsAttempted = student.testsAttemptedCount || 0;
+                const testsAttendedNames = student.testsAttendedNames || '';
+                const completionBadgeClass = completedMonths === totalMonths ? 'bg-success' : completedMonths === 0 ? 'bg-danger' : 'bg-warning';
+                const completionPercent = totalMonths > 0 ? Math.round((completedMonths / totalMonths) * 100) : 0;
 
-                row.innerHTML = `
-            <td class="student-id">${idValue}</td>
-            <td>${studentName}</td>
-            <td>${region}</td>
-            <td>${school}</td>
-            <td class="text-center">${grade}</td>
-            <td class="text-center">${gender}</td>
-            <td class="text-center">
-                <span class="badge ${completedMonths === totalMonths ? 'bg-success' :
-                        completedMonths === 0 ? 'bg-danger' : 'bg-warning'}">
-                    ${completedMonths}/${totalMonths}
-                </span>
-                <br>
-                <small class="text-muted">${Math.round((completedMonths / totalMonths) * 100)}%</small>
-            </td>
-            <td class="text-center">
-                <span class="badge" style="background-color: ${studentStatus.color}; color: white;">
-                    ${studentStatus.icon} ${studentStatus.status}
-                </span>
-                <br>
-                <small class="text-muted" title="${studentStatus.description}">
-                    ${studentStatus.description.length > 20 ?
-                        studentStatus.description.substring(0, 20) + '...' :
-                        studentStatus.description}
-                </small>
-            </td>
-        `;
+                let rowHtml = `
+                <tr>
+                    <td class="student-id">${idValue}</td>
+                    <td>${studentName}</td>
+                    <td>${region}</td>
+                    <td>${school}</td>
+                    <td class="text-center">${grade}</td>
+                    <td class="text-center">${gender}</td>
+                    <td class="text-center">
+                        <span class="badge ${completionBadgeClass}">${completedMonths}/${totalMonths}</span>
+                        <br>
+                        <small class="text-muted">${completionPercent}%</small>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge" style="background-color: ${studentStatus.color}; color: white;">${studentStatus.icon} ${studentStatus.status}</span>
+                        <br>
+                        <small class="text-muted" title="${studentStatus.description}">${studentStatus.description.length > 20 ? studentStatus.description.substring(0, 20) + '...' : studentStatus.description}</small>
+                    </td>
+                    <td class="text-center">${testsAttempted}</td>
+                    <td class="text-start">${testsAttendedNames || '-'}</td>
+                `;
 
-                // درجات المواد لكل شهر
                 monthlyGrades.forEach(month => {
+                    const monthName = getTestName(month);
                     const subjects = ['arabic', 'english', 'math', 'science'];
+
                     subjects.forEach(subject => {
-                        const columnName = getMergedColumnName(
-                            subject,
-                            month.name,
-                            month.number
-                        );
+                        const columnName = getMergedColumnName(subject, monthName, month.number);
                         const gradeValue = student[columnName];
-
-                        const td = document.createElement('td');
-                        td.className = 'text-center';
-                        td.style.fontWeight = 'bold';
-
+                        const gradeText = gradeValue !== null && gradeValue !== undefined ? gradeValue : '-';
+                        let gradeColor = '#95a5a6';
                         if (gradeValue !== null && gradeValue !== undefined) {
-                            td.textContent = gradeValue;
-                            // تلوين حسب الدرجة
-                            if (gradeValue >= 9) {
-                                td.style.color = '#27ae60';
-                            } else if (gradeValue >= 7) {
-                                td.style.color = '#3498db';
-                            } else if (gradeValue >= 5) {
-                                td.style.color = '#f39c12';
-                            } else {
-                                td.style.color = '#e74c3c';
-                            }
-                        } else {
-                            td.textContent = '-';
-                            td.style.color = '#95a5a6';
+                            if (gradeValue >= 9) gradeColor = '#27ae60';
+                            else if (gradeValue >= 7) gradeColor = '#3498db';
+                            else if (gradeValue >= 5) gradeColor = '#f39c12';
+                            else gradeColor = '#e74c3c';
                         }
-
-                        row.appendChild(td);
+                        rowHtml += `<td class="text-center" style="font-weight:bold; color:${gradeColor};">${gradeText}</td>`;
                     });
+
+                    const statusColumnName = `حالة ${monthName}`;
+                    const statusValue = student[statusColumnName] || 'غير متقدم';
+                    const statusColor = statusValue === 'مكتمل' ? '#27ae60' : statusValue === 'غير متقدم' ? '#e74c3c' : '#f39c12';
+                    rowHtml += `<td class="text-center" style="font-weight:600; color:${statusColor};">${statusValue}</td>`;
                 });
 
-                mergedResultsBody.appendChild(row);
+                rowHtml += '</tr>';
+                rowFragments.push(rowHtml);
             });
+
+            mergedResultsBody.innerHTML = rowFragments.join('');
+            if (data.length > MAX_DISPLAY_ROWS) {
+                searchResultSummary.textContent = `يتم عرض أول ${formatNumber(MAX_DISPLAY_ROWS)} من أصل ${formatNumber(data.length)} نتيجة`;
+            }
+
+            updateStatistics(data);
 
             // تحديث الملخص
             mergeSummaryBadge.textContent = `${formatNumber(data.length)} طالب × ${monthlyGrades.length} شهر`;
@@ -3068,6 +3339,56 @@ window.addEventListener('DOMContentLoaded', function() {
                 'علوم': 'science'
             };
             return mapping[subjectName] || subjectName;
+        }
+
+        function setupStudentSearch() {
+            if (!searchStudentInput) return;
+
+            searchStudentButton.addEventListener('click', () => searchStudents(searchStudentInput.value));
+            clearSearchButton.addEventListener('click', clearStudentSearch);
+
+            searchStudentInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchStudents(searchStudentInput.value);
+                }
+            });
+        }
+
+        function clearStudentSearch() {
+            if (!searchStudentInput) return;
+            searchStudentInput.value = '';
+            searchResultSummary.textContent = '';
+            if (mergedAllData && mergedAllData.length > 0) {
+                displayMergedResults(mergedAllData);
+            }
+        }
+
+        function searchStudents(query) {
+            if (!mergedAllData || mergedAllData.length === 0) {
+                showAlert('warning', 'لا توجد بيانات', 'يرجى دمج البيانات أولاً ثم البحث.');
+                return;
+            }
+
+            const normalizedQuery = String(query || '').trim().toLowerCase();
+            if (!normalizedQuery) {
+                searchResultSummary.textContent = `عرض ${formatNumber(mergedAllData.length)} طالب`;
+                displayMergedResults(mergedAllData);
+                return;
+            }
+
+            const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+            const results = mergedAllData.filter(student => {
+                const searchText = student._searchText || '';
+                return tokens.every(token => searchText.includes(token));
+            });
+
+            displayMergedResults(results);
+            searchResultSummary.textContent = `تم العثور على ${formatNumber(results.length)} نتيجة لـ "${query}"`;
+
+            if (results.length === 0) {
+                showAlert('info', 'لم يتم العثور على نتائج', `لا توجد طلاب تطابق بحثك "${query}"`);
+            }
         }
 
         function createMonthToggles() {
@@ -3186,13 +3507,16 @@ window.addEventListener('DOMContentLoaded', function() {
             // تحضير البيانات للتصدير
             const exportData = mergedAllData.map(student => {
                 const row = {};
+                const originalGradeText = student['الصف'] || student['grade'] || '';
+                const gradeNum = extractGradeNumber(originalGradeText);
 
                 // البيانات الأساسية
                 row['رقم الهوية'] = student[selectedMainIdColumn] || student.originalId || '';
                 row['الطالب'] = student['الطالب'] || student['الاسم'] || student['name'] || '';
                 row['المنطقة'] = student['المنطقة التعليمية'] || student['region'] || '';
                 row['المدرسة'] = student['المدرسة'] || student['school'] || '';
-                row['الصف'] = student['الصف'] || student['grade'] || '';
+                row['الصف'] = gradeNum;
+                row['اسم الصف'] = getGradeNameFromNumber(gradeNum);
                 row['الجنس'] = student['الجنس'] || '';
 
                 // الأعمدة الجديدة
@@ -3200,7 +3524,9 @@ window.addEventListener('DOMContentLoaded', function() {
                     totalMonths: monthlyGrades.length,
                     completedMonths: 0,
                     completedSubjects: 0,
-                    totalSubjects: monthlyGrades.length * 4
+                    totalSubjects: monthlyGrades.length * 4,
+                    testsAttemptedCount: 0,
+                    testsAttendedNames: []
                 };
 
                 const studentStatus = determineStudentStatus(monthStats);
@@ -3210,54 +3536,56 @@ window.addEventListener('DOMContentLoaded', function() {
                 row['نسبة الإكمال %'] = monthStats.totalMonths > 0 ?
                     Math.round((monthStats.completedMonths / monthStats.totalMonths) * 100) : 0;
                 row['الحالة'] = studentStatus.status;
+                row['الحالة للأشهر'] = monthStats.totalMonths > 0 ?
+                    (monthStats.testsAttemptedCount === monthStats.totalMonths ?
+                        'متقدم لجميع الأشهر' :
+                        (monthStats.testsAttemptedCount > 0 ?
+                            'متقدم لكن غير متم لجميع الأشهر' :
+                            'غير متقدم لجميع الأشهر')) :
+                    'غير متقدم لجميع الأشهر';
                 row['وصف الحالة'] = studentStatus.description;
                 row['عدد المواد المكتملة'] = `${monthStats.completedSubjects}/${monthStats.totalSubjects}`;
                 row['نسبة المواد المكتملة %'] = monthStats.totalSubjects > 0 ?
                     Math.round((monthStats.completedSubjects / monthStats.totalSubjects) * 100) : 0;
+                row['عدد الاختبارات المتقدمة'] = monthStats.testsAttemptedCount || 0;
+                row['الاختبارات المتقدمة'] = Array.isArray(monthStats.testsAttendedNames) ?
+                    monthStats.testsAttendedNames.join(', ') : (monthStats.testsAttendedNames || '');
 
                 // درجات المواد لكل شهر
                 monthlyGrades.forEach(month => {
+                    const monthName = getTestName(month);
                     const subjects = ['عربي', 'إنجليزي', 'رياضيات', 'علوم'];
                     subjects.forEach(subject => {
-                        const columnName = getMergedColumnName(subject, month.name, month.number);
+                        const columnName = getMergedColumnName(subject, monthName, month.number);
                         row[columnName] = student[columnName] !== undefined ? student[columnName] : null;
                     });
+                    const statusColumnName = `حالة ${monthName}`;
+                    row[statusColumnName] = student[statusColumnName] || 'غير متقدم';
                 });
 
                 return row;
             });
 
-            // إضافة صف للإحصائيات العامة في أول الصفوف
-            const totalStudents = exportData.length;
-            const completedAll = exportData.filter(row => row['الحالة'] === 'مكتمل').length;
-            const partialComplete = exportData.filter(row =>
-                row['الحالة'].includes('ناقص') && row['الحالة'] !== 'بدون درجات').length;
-            const noGrades = exportData.filter(row => row['الحالة'] === 'بدون درجات').length;
-
-            const summaryRow = {
-                'رقم الهوية': 'الإحصائيات',
-                'الطالب': `إجمالي الطلاب: ${totalStudents}`,
-                'المنطقة': `مكتملين: ${completedAll} (${Math.round((completedAll / totalStudents) * 100)}%)`,
-                'المدرسة': `ناقصين جزئياً: ${partialComplete} (${Math.round((partialComplete / totalStudents) * 100)}%)`,
-                'الصف': `بدون درجات: ${noGrades} (${Math.round((noGrades / totalStudents) * 100)}%)`,
-                'الجنس': `عدد الأشهر: ${monthlyGrades.length}`,
-                'عدد الأشهر المكتملة': '---',
-                'نسبة الإكمال %': '---',
-                'الحالة': 'إحصائيات عامة',
-                'وصف الحالة': `تم إنشاؤه في ${new Date().toLocaleString('ar-SA')}`
+            // ترتيب البيانات حسب حالة الشهور تنازلياً
+            const statusOrder = {
+                'متقدم لجميع الأشهر': 3,
+                'متقدم لكن غير متم لجميع الأشهر': 2,
+                'غير متقدم لجميع الأشهر': 1
             };
-
-            exportData.unshift(summaryRow);
+            exportData.sort((a, b) => {
+                const orderA = statusOrder[a['الحالة للأشهر']] || 0;
+                const orderB = statusOrder[b['الحالة للأشهر']] || 0;
+                if (orderA !== orderB) return orderB - orderA;
+                return String(a['الحالة'] || '').localeCompare(String(b['الحالة'] || ''), 'ar');
+            });
 
             showProgress('جاري إنشاء ملف Excel...', 50);
 
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const headers = Object.keys(exportData[0] || {});
+            const aoa = [headers, ...exportData.map(row => headers.map(key => row[key] !== undefined ? row[key] : ''))];
+            const worksheet = XLSX.utils.aoa_to_sheet(aoa);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, 'البيانات المدمجة');
-
-            // إضافة ورقة للإحصائيات التفصيلية
-            const statsSheet = createDetailedStatsSheet(exportData);
-            XLSX.utils.book_append_sheet(workbook, statsSheet, 'الإحصائيات');
 
             showProgress('جاري تنزيل الملف...', 90);
 
@@ -3269,98 +3597,8 @@ window.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => {
                 hideProgress();
                 showAlert('success', 'تم تصدير البيانات بنجاح',
-                    `تم تصدير ${formatNumber(exportData.length - 1)} سجل إلى ملف ${fileName}<br>
-             مع ورقة إحصائيات تفصيلية`);
+                    `تم تصدير ${formatNumber(exportData.length)} سجل إلى ملف ${fileName}`);
             }, 500);
-        }
-
-        function createDetailedStatsSheet(data) {
-            // إزالة صف الإحصائيات العام
-            const studentData = data.slice(1);
-
-            const stats = {
-                totalStudents: studentData.length,
-                byStatus: {},
-                byMonthCompletion: {},
-                byRegion: {},
-                byGrade: {}
-            };
-
-            // تجميع الإحصائيات
-            studentData.forEach(row => {
-                // حسب الحالة
-                const status = row['الحالة'] || 'غير محدد';
-                stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;
-
-                // حسب نسبة الإكمال
-                const completionRate = row['نسبة الإكمال %'] || 0;
-                let rateCategory;
-                if (completionRate === 100) rateCategory = '100% مكتمل';
-                else if (completionRate >= 75) rateCategory = '75-99%';
-                else if (completionRate >= 50) rateCategory = '50-74%';
-                else if (completionRate >= 25) rateCategory = '25-49%';
-                else if (completionRate > 0) rateCategory = '1-24%';
-                else rateCategory = '0%';
-
-                stats.byMonthCompletion[rateCategory] = (stats.byMonthCompletion[rateCategory] || 0) + 1;
-
-                // حسب المنطقة
-                const region = row['المنطقة'] || 'غير محدد';
-                if (!stats.byRegion[region]) {
-                    stats.byRegion[region] = { total: 0, completed: 0 };
-                }
-                stats.byRegion[region].total++;
-                if (completionRate === 100) stats.byRegion[region].completed++;
-
-                // حسب الصف
-                const grade = row['الصف'] || 'غير محدد';
-                if (!stats.byGrade[grade]) {
-                    stats.byGrade[grade] = { total: 0, completed: 0 };
-                }
-                stats.byGrade[grade].total++;
-                if (completionRate === 100) stats.byGrade[grade].completed++;
-            });
-
-            // تحضير البيانات للورقة
-            const statsData = [];
-
-            // قسم: إحصائيات عامة
-            statsData.push(['الإحصائيات العامة', '', '']);
-            statsData.push(['إجمالي الطلاب', stats.totalStudents, '100%']);
-            statsData.push(['عدد الأشهر', monthlyGrades.length, '']);
-            statsData.push(['إجمالي المواد المتوقعة', monthlyGrades.length * 4 * stats.totalStudents, '']);
-            statsData.push(['', '', '']);
-
-            // قسم: حسب الحالة
-            statsData.push(['التوزيع حسب الحالة', 'العدد', 'النسبة']);
-            Object.entries(stats.byStatus).forEach(([status, count]) => {
-                statsData.push([status, count, `${Math.round((count / stats.totalStudents) * 100)}%`]);
-            });
-            statsData.push(['', '', '']);
-
-            // قسم: حسب نسبة الإكمال
-            statsData.push(['التوزيع حسب نسبة إكمال الأشهر', 'العدد', 'النسبة']);
-            Object.entries(stats.byMonthCompletion).forEach(([category, count]) => {
-                statsData.push([category, count, `${Math.round((count / stats.totalStudents) * 100)}%`]);
-            });
-            statsData.push(['', '', '']);
-
-            // قسم: حسب المنطقة
-            statsData.push(['التوزيع حسب المنطقة', 'إجمالي الطلاب', 'مكتملين', 'نسبة الإكمال']);
-            Object.entries(stats.byRegion).forEach(([region, data]) => {
-                const completionRate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
-                statsData.push([region, data.total, data.completed, `${completionRate}%`]);
-            });
-            statsData.push(['', '', '', '']);
-
-            // قسم: حسب الصف
-            statsData.push(['التوزيع حسب الصف', 'إجمالي الطلاب', 'مكتملين', 'نسبة الإكمال']);
-            Object.entries(stats.byGrade).forEach(([grade, data]) => {
-                const completionRate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
-                statsData.push([grade, data.total, data.completed, `${completionRate}%`]);
-            });
-
-            return XLSX.utils.aoa_to_sheet(statsData);
         }
 
         function exportStudentsWithoutMainFile() {
@@ -3443,7 +3681,9 @@ window.addEventListener('DOMContentLoaded', function() {
 
             showProgress('جاري إنشاء ملف Excel...', 50);
 
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const headers = Object.keys(exportData[0] || {});
+            const aoa = [headers, ...exportData.map(row => headers.map(key => row[key] !== undefined ? row[key] : ''))];
+            const worksheet = XLSX.utils.aoa_to_sheet(aoa);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, 'طلاب غير موجودين');
 
@@ -3475,12 +3715,13 @@ window.addEventListener('DOMContentLoaded', function() {
                 `;
 
             monthlyGrades.forEach(month => {
+                const monthName = getTestName(month);
                 dialogHtml += `
                         <div class="col-md-4 mb-3">
                             <div class="export-option-card" data-month="${month.number}">
-                                <h6 class="mb-1">${month.name}</h6>
+                                <h6 class="mb-1">${monthName}</h6>
                                 <div class="small text-muted">
-                                    <i class="fas fa-file-excel me-1"></i> تصدير درجات هذا الشهر فقط
+                                    <i class="fas fa-file-excel me-1"></i> تصدير درجات هذا الاختبار فقط
                                 </div>
                             </div>
                         </div>
@@ -3525,11 +3766,12 @@ window.addEventListener('DOMContentLoaded', function() {
         function exportSingleMonth(monthNumber) {
             const month = monthlyGrades.find(m => m.number === monthNumber);
             if (!month) {
-                showAlert('danger', 'خطأ', 'لم يتم العثور على الشهر المحدد');
+                showAlert('danger', 'خطأ', 'لم يتم العثور على الاختبار المحدد');
                 return;
             }
 
-            showProgress(`جاري تحضير ملف ${month.name}...`, 0);
+            const monthName = getTestName(month);
+            showProgress(`جاري تحضير ملف ${monthName}...`, 0);
 
             const exportData = mergedAllData.map(student => {
                 const row = {};
@@ -3545,9 +3787,11 @@ window.addEventListener('DOMContentLoaded', function() {
                 // إضافة حالة الطلب لهذا الشهر
                 const monthSubjects = ['arabic', 'english', 'math', 'science'];
                 let monthCompleted = 0;
+                const monthName = getTestName(month);
+                const expectedSubjects = getExpectedSubjectCountByGrade(student['الصف'] || student['grade'] || '', monthSubjects);
 
                 monthSubjects.forEach(subject => {
-                    const columnName = getMergedColumnName(subject, month.name, month.number);
+                    const columnName = getMergedColumnName(subject, monthName, month.number);
                     const gradeValue = student[columnName];
                     const subjectNamesMap = {
                         arabic: 'عربي',
@@ -3563,9 +3807,9 @@ window.addEventListener('DOMContentLoaded', function() {
                 });
 
                 // حالة الطالب في هذا الشهر
-                row['حالة الشهر'] = monthCompleted === 4 ? 'مكتمل' :
+                row['حالة الشهر'] = monthCompleted === expectedSubjects ? 'مكتمل' :
                     monthCompleted === 0 ? 'بدون درجات' :
-                        `ناقص (${monthCompleted}/4 مواد)`;
+                        `متقدم (${monthCompleted}/${expectedSubjects} مواد)`;
 
                 return row;
             });
@@ -3588,7 +3832,9 @@ window.addEventListener('DOMContentLoaded', function() {
 
             showProgress('جاري إنشاء ملف Excel...', 50);
 
-            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const headers = Object.keys(exportData[0] || {});
+            const aoa = [headers, ...exportData.map(row => headers.map(key => row[key] !== undefined ? row[key] : ''))];
+            const worksheet = XLSX.utils.aoa_to_sheet(aoa);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, month.name);
 
@@ -3611,45 +3857,35 @@ window.addEventListener('DOMContentLoaded', function() {
 
             if (completedSubjects === 0 || totalSubjects === 0) {
                 return {
-                    status: 'بدون درجات',
+                    status: 'غير متقدم لاي اختبار',
                     icon: '❌',
                     color: '#e74c3c',
-                    description: 'لا يوجد درجات في أي مادة'
+                    description: 'لم يتقدم للامتحان في أي مادة'
                 };
             }
 
-            if (completedMonths === totalMonths) {
+            if (completedMonths === totalMonths && totalMonths > 0) {
                 if (completedSubjects === totalSubjects) {
                     return {
-                        status: 'مكتمل',
+                        status: 'متقدم لجميع الأشهر',
                         icon: '✅',
                         color: '#27ae60',
-                        description: 'مكتمل جميع المواد في جميع الأشهر'
-                    };
-                } else {
-                    return {
-                        status: 'ناقص جزئيًا',
-                        icon: '⚠️',
-                        color: '#f39c12',
-                        description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                        description: 'متقدم لجميع الأشهر ومكتمل جميع المواد'
                     };
                 }
-            }
-
-            if (completedMonths === 0) {
                 return {
-                    status: 'ناقص',
-                    icon: '📝',
-                    color: '#3498db',
-                    description: `له درجات في ${completedSubjects} مادة فقط`
+                    status: 'متقدم لجميع الأشهر لكن يوجد نقص في بعض المواد',
+                    icon: '⚠️',
+                    color: '#f39c12',
+                    description: 'متقدم لجميع الأشهر لكنه لم يكمل جميع المواد'
                 };
             }
 
             return {
-                status: 'ناقص جزئي',
+                status: 'متقدم لكن غير متم لجميع اختبارات الأشهر',
                 icon: '📊',
                 color: '#9b59b6',
-                description: `مكتمل ${completedMonths}/${totalMonths} شهر، ${completedSubjects}/${totalSubjects} مادة`
+                description: `متقدم في ${completedMonths}/${totalMonths} شهر و${completedSubjects}/${totalSubjects} مادة`
             };
         }
         function exportCustomMonthsDialog() {
@@ -3781,31 +4017,6 @@ window.addEventListener('DOMContentLoaded', function() {
         }
 
 
-        // إضافة الحدث للزر الجديد
-        document.getElementById('scanAllColumns').addEventListener('click', function () {
-            showProgress('جاري اكتشاف جميع الأعمدة...', 0);
-
-            setTimeout(() => {
-                // إعادة اكتشاف الأعمدة
-                const allColumns = discoverAllColumnsFromData();
-
-                // تحديث القائمة
-                document.getElementById('columnsList').innerHTML =
-                    allColumns.map((col, index) => generateColumnItemHtml(col, index)).join('');
-
-                // إعادة إعداد السحب والإفلات
-                setupDragAndDropColumns();
-
-                // تحديث المعاينة
-                updateExportPreview();
-
-                hideProgress();
-
-                showAlert('success', 'تم الاكتشاف',
-                    `تم اكتشاف ${allColumns.length} عمود من البيانات المدمجة`);
-            }, 500);
-        });
-
         // دالة مساعدة لإنشاء HTML لعنصر العمود
         function generateColumnItemHtml(col, index) {
             return `
@@ -3853,8 +4064,8 @@ window.addEventListener('DOMContentLoaded', function() {
                     // ترتيب حسب order
                     allColumns.sort((a, b) => {
                         // الأعمدة ذات order محفوظة أولاً، ثم الجديدة
-                        const orderA = col.order || 9999;
-                        const orderB = col.order || 9999;
+                        const orderA = a.order || 9999;
+                        const orderB = b.order || 9999;
                         return orderA - orderB;
                     });
                 } catch (e) {
@@ -4091,6 +4302,31 @@ window.addEventListener('DOMContentLoaded', function() {
             if (lowerText.includes('عاشر') || lowerText.includes('10')) return 10;
 
             return 1; // افتراضي
+        }
+
+        function getGradeNameFromNumber(gradeNum) {
+            switch (gradeNum) {
+                case 1:
+                    return 'الأول الأساسي';
+                case 2:
+                    return 'الثاني الأساسي';
+                case 3:
+                    return 'الثالث الأساسي';
+                case 4:
+                    return 'الرابع الأساسي';
+                case 5:
+                    return 'الخامس الأساسي';
+                case 6:
+                    return 'السادس الأساسي';
+                case 7:
+                    return 'السابع الأساسي';
+                case 8:
+                    return 'الثامن الأساسي';
+                case 9:
+                    return 'التاسع الأساسي';
+                default:
+                    return 'غير محدد';
+            }
         }
 
         // دالة للحصول على أسماء عرض المواد حسب الصف
@@ -4413,6 +4649,25 @@ window.addEventListener('DOMContentLoaded', function() {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('customizeColumnsModal'));
                 modal.hide();
             });
+
+            // زر فحص جميع الأعمدة
+            const scanAllBtn = document.getElementById('scanAllColumns');
+            if (scanAllBtn) {
+                scanAllBtn.addEventListener('click', function () {
+                    showProgress('جاري اكتشاف جميع الأعمدة...', 0);
+
+                    setTimeout(() => {
+                        const allColumns = discoverAllColumnsFromData();
+                        document.getElementById('columnsList').innerHTML =
+                            allColumns.map((col, index) => generateColumnItemHtml(col, index)).join('');
+                        setupDragAndDropColumns();
+                        updateExportPreview();
+                        hideProgress();
+                        showAlert('success', 'تم الاكتشاف',
+                            `تم اكتشاف ${allColumns.length} عمود من البيانات المدمجة`);
+                    }, 500);
+                });
+            }
 
             // عند إغلاق النافذة، إزالتها من DOM
             document.getElementById('customizeColumnsModal').addEventListener('hidden.bs.modal', function () {
@@ -4905,6 +5160,7 @@ window.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('currentYear').textContent = new Date().getFullYear();
 
+            setupStudentSearch();
             showAlert('info', 'مرحباً في نظام دمج الدرجات الشهرية',
                 'يمكنك رفع ملف الطلاب الرئيسي ثم إضافة ملفات درجات متعددة لشهور مختلفة. النظام سيدمجها جميعاً في ملف واحد.');
         });
