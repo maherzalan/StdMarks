@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام بحث مرن - يعمل مع أي ملف</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #e8f0f8 0%, #d4e4f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1450px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            padding: 25px 30px 35px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.10);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0a2a3b;
+        }
+        .subtitle {
+            color: #2d5a75;
+            background: #e2eef9;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .upload-area {
+            background: #f7fafd;
+            border: 2.5px dashed #b8d3e8;
+            border-radius: 24px;
+            padding: 25px 20px;
+            text-align: center;
+            margin: 15px 0 20px;
+            transition: 0.25s;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #1a6a8a;
+            background: #f0f8ff;
+        }
+        .upload-label {
+            background: #1a5f7a;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(26, 95, 122, 0.25);
+        }
+        .upload-label:hover {
+            background: #0f4a62;
+            transform: translateY(-2px);
+        }
+        .upload-area input[type="file"] { display: none; }
+        .file-info {
+            margin-top: 14px;
+            color: #1a4b62;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 15px 0;
+            padding: 12px 18px;
+            background: #f2f8fe;
+            border-radius: 16px;
+        }
+        .toolbar .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #1a5f7a;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0f4a62;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 95, 122, 0.3);
+        }
+        .btn-success {
+            background: #1f8a5c;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #16704a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(31, 138, 92, 0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #1a5f7a;
+            border: 1.5px solid #1a5f7a;
+        }
+        .btn-outline:hover {
+            background: #1a5f7a;
+            color: white;
+        }
+        
+        .columns-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .columns-modal.active {
+            display: flex;
+        }
+        .columns-modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+        .columns-modal-content h2 {
+            color: #0a2a3b;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .columns-modal-content .sub {
+            color: #5a7a8a;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        .column-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .column-checkbox:hover {
+            background: #eef5fa;
+        }
+        .column-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #1a5f7a;
+        }
+        .column-checkbox label {
+            cursor: pointer;
+            flex: 1;
+            color: #1a4055;
+            font-size: 0.9rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ddeaf3;
+        }
+        .modal-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .search-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 15px 0;
+            background: #f2f8fe;
+            padding: 12px 18px;
+            border-radius: 60px;
+        }
+        .search-input-wrapper {
+            flex: 3;
+            min-width: 200px;
+        }
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 60px;
+            border: 1.5px solid #d0e2f0;
+            font-size: 1rem;
+            background: white;
+            outline: none;
+            transition: 0.2s;
+        }
+        .search-input-wrapper input:focus {
+            border-color: #1a6a8a;
+            box-shadow: 0 0 0 4px rgba(26, 106, 138, 0.12);
+        }
+        .column-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 4px 12px 4px 4px;
+            border-radius: 40px;
+            border: 1.5px solid #d0e2f0;
+        }
+        .column-selector label {
+            font-size: 0.8rem;
+            color: #2d5a75;
+            font-weight: 600;
+            padding-right: 8px;
+            white-space: nowrap;
+        }
+        .column-selector select {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            color: #0a2a3b;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            min-width: 120px;
+        }
+        .results-info {
+            background: #1a5f7a;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.85rem;
+            color: #2d5a75;
+        }
+        .progress-bar {
+            flex: 1;
+            min-width: 150px;
+            height: 6px;
+            background: #e2eef9;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar.active { display: block; }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1a6a8a, #4a9bbf);
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+        .pagination {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+        .pagination button {
+            padding: 6px 14px;
+            border: 1.5px solid #d0e2f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #1a4b62;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: #1a5f7a;
+            color: white;
+            border-color: #1a5f7a;
+        }
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .page-info {
+            color: #2d5a75;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0 8px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+            border-radius: 18px;
+            border: 1px solid #ddeaf3;
+            background: white;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            min-width: auto;
+        }
+        th {
+            background: #e3eef8;
+            color: #0b3347;
+            font-weight: 700;
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 2.5px solid #b8d3e8;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        th:hover {
+            background: #d4e6f5;
+        }
+        th .sort-icon {
+            display: inline-block;
+            margin-right: 6px;
+            font-size: 0.7rem;
+            color: #5a8aa5;
+        }
+        th.active-sort {
+            background: #c8dff0;
+            color: #0a2a3b;
+        }
+        th.active-sort .sort-icon {
+            color: #1a5f7a;
+            font-weight: 700;
+        }
+        td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #e5eef7;
+            color: #1a4055;
+            text-align: center;
+        }
+        tr:hover td { background: #f2faff; }
+        .empty-message {
+            padding: 50px 20px;
+            text-align: center;
+            color: #6f93aa;
+            font-size: 1rem;
+        }
+        .highlight {
+            background: #fcee8f;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .footer-note {
+            margin-top: 20px;
+            color: #3b6a82;
+            font-size: 0.85rem;
+            border-top: 1.5px solid #dae8f3;
+            padding-top: 18px;
+            text-align: center;
+        }
+        .loading-spinner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: #1a5f7a;
+            font-weight: 500;
+        }
+        .loading-spinner.active { display: flex; }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e2eef9;
+            border-top: 3px solid #1a5f7a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 700px) {
+            .container { padding: 15px; }
+            .search-section { flex-direction: column; border-radius: 30px; }
+            .results-info { white-space: normal; width: 100%; text-align: center; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .pagination { justify-content: center; }
+            th { font-size: 0.7rem; padding: 8px 5px; }
+            td { font-size: 0.7rem; padding: 6px 5px; }
+            .column-selector { width: 100%; }
+            .column-selector select { flex: 1; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📊 نظام بحث متقدم</h1>
+        <span class="subtitle">🔍 يعمل مع أي ملف Excel وبأي أسماء أعمدة</span>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+        <label for="fileInput" class="upload-label">📤 تحميل ملف Excel</label>
+        <input type="file" id="fileInput" accept=".xlsx,.xls">
+        <div class="file-info" id="fileInfo">لم يتم تحميل ملف بعد</div>
+    </div>
+
+    <div class="toolbar">
+        <button class="btn btn-primary" id="btnCustomizeColumns">⚙️ تخصيص الأعمدة</button>
+        <button class="btn btn-success" id="btnExport">📥 تصدير Excel</button>
+        <button class="btn btn-outline" id="btnSelectAll">☑️ تحديد الكل</button>
+        <button class="btn btn-outline" id="btnDeselectAll">⬜ إلغاء الكل</button>
+        <span style="font-size:0.8rem; color:#6f93aa; margin-right:auto;" id="visibleColumnsInfo"></span>
+    </div>
+
+    <div class="columns-modal" id="columnsModal">
+        <div class="columns-modal-content">
+            <h2>⚙️ تخصيص الأعمدة المعروضة</h2>
+            <div class="sub">اختر الأعمدة التي تريد عرضها في الجدول</div>
+            <div id="columnsList"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="modalApply">تطبيق</button>
+                <button class="btn btn-outline" id="modalCancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-input-wrapper">
+            <input type="text" id="searchInput" placeholder="اكتب النص الذي تبحث عنه ..." autocomplete="off">
+        </div>
+        <div class="column-selector">
+            <label>🔍 في:</label>
+            <select id="searchColumn">
+                <option value="all">جميع الأعمدة</option>
+            </select>
+        </div>
+        <div class="results-info" id="resultsCount">0 نتيجة</div>
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+            <span>جاري البحث...</span>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <span id="totalRecords">📊 إجمالي السجلات: 0</span>
+        <span id="sortInfo" style="font-size:0.8rem; color:#6f93aa;"></span>
+        <span id="searchInInfo" style="font-size:0.8rem; color:#6f93aa;"></span>
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span id="searchTime" style="font-size:0.8rem; color:#6f93aa;"></span>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+        <table id="resultTable">
+            <thead id="tableHead">
+                <tr>
+                    <th data-column="index" style="cursor:default; min-width:50px;">#</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="1" class="empty-message">📄 قم بتحميل ملف Excel لبدء البحث</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" id="pagination">
+        <button id="prevPage" disabled>‹ السابق</button>
+        <span class="page-info" id="pageInfo">الصفحة 1 من 1</span>
+        <button id="nextPage" disabled>التالي ›</button>
+        <span style="font-size:0.8rem; color:#6f93aa; margin-right:15px;">
+            عرض <span id="showingStart">0</span>-<span id="showingEnd">0</span>
+        </span>
+    </div>
+
+    <div class="footer-note">
+        ⚡ يعمل مع أي ملف Excel • اختر العمود للبحث • اضغط على العنوان للترتيب • صدّر النتائج
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== المتغيرات ==========
+        let fullData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        const pageSize = 100;
+        let isSearching = false;
+        let searchTimeout = null;
+        let allColumns = [];
+        let visibleColumns = [];
+        let currentSearchTerm = '';
+        let currentSearchColumn = 'all';
+        let sortColumn = null;
+        let sortDirection = 'asc';
+
+        // العناصر
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const searchInput = document.getElementById('searchInput');
+        const searchColumn = document.getElementById('searchColumn');
+        const tableHead = document.getElementById('tableHead');
+        const tableBody = document.getElementById('tableBody');
+        const resultsCount = document.getElementById('resultsCount');
+        const totalRecords = document.getElementById('totalRecords');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const searchTime = document.getElementById('searchTime');
+        const sortInfo = document.getElementById('sortInfo');
+        const searchInInfo = document.getElementById('searchInInfo');
+        const visibleColumnsInfo = document.getElementById('visibleColumnsInfo');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        const pageInfo = document.getElementById('pageInfo');
+        const showingStart = document.getElementById('showingStart');
+        const showingEnd = document.getElementById('showingEnd');
+        
+        const columnsModal = document.getElementById('columnsModal');
+        const columnsList = document.getElementById('columnsList');
+        const modalApply = document.getElementById('modalApply');
+        const modalCancel = document.getElementById('modalCancel');
+        const btnCustomize = document.getElementById('btnCustomizeColumns');
+        const btnExport = document.getElementById('btnExport');
+        const btnSelectAll = document.getElementById('btnSelectAll');
+        const btnDeselectAll = document.getElementById('btnDeselectAll');
+
+        // ========== دوال الترتيب ==========
+        function getColumnValue(item, column) {
+            let value = item[column];
+            if (value === undefined || value === null) return '';
+            const num = parseFloat(String(value).trim());
+            if (!isNaN(num) && String(value).trim() !== '') return num;
+            const date = new Date(value);
+            if (!isNaN(date.getTime()) && String(value).trim() !== '') return date.getTime();
+            return String(value).toLowerCase();
+        }
+
+        function sortData(data, column, direction) {
+            if (!column || column === 'index') return data;
+            const sorted = [...data];
+            const dir = direction === 'asc' ? 1 : -1;
+            sorted.sort((a, b) => {
+                const valA = getColumnValue(a, column);
+                const valB = getColumnValue(b, column);
+                if (typeof valA === 'number' && typeof valB === 'number') {
+                    return (valA - valB) * dir;
+                }
+                return String(valA).localeCompare(String(valB), 'ar', { sensitivity: 'base' }) * dir;
+            });
+            return sorted;
+        }
+
+        // ========== دوال العرض ==========
+        function setTableMessage(message) {
+            const colCount = visibleColumns.length > 0 ? visibleColumns.length : 1;
+            tableBody.innerHTML = `<tr><td colspan="${colCount + 1}" class="empty-message">${message}</td></tr>`;
+            resultsCount.textContent = '0 نتيجة';
+            document.getElementById('pagination').style.display = 'none';
+        }
+
+        function updatePagination(total) {
+            const totalPages = Math.ceil(total / pageSize) || 1;
+            pageInfo.textContent = `الصفحة ${currentPage} من ${totalPages}`;
+            prevPage.disabled = currentPage <= 1;
+            nextPage.disabled = currentPage >= totalPages;
+            document.getElementById('pagination').style.display = total > 0 ? 'flex' : 'none';
+        }
+
+        function getPageData(data) {
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, data.length);
+            return data.slice(start, end);
+        }
+
+        function renderTableHeaders() {
+            let headersHtml = '<tr><th data-column="index" style="cursor:default; min-width:50px;">#</th>';
+            visibleColumns.forEach(col => {
+                headersHtml += `<th data-column="${col}">${col} <span class="sort-icon">⇅</span></th>`;
+            });
+            headersHtml += '</tr>';
+            tableHead.innerHTML = headersHtml;
+            
+            document.querySelectorAll('#tableHead th[data-column]').forEach(th => {
+                if (th.getAttribute('data-column') === 'index') return;
+                th.addEventListener('click', function() {
+                    const column = this.getAttribute('data-column');
+                    if (sortColumn === column) {
+                        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        sortColumn = column;
+                        sortDirection = 'asc';
+                    }
+                    currentPage = 1;
+                    updateDisplay();
+                });
+            });
+            
+            visibleColumnsInfo.textContent = `📋 عرض ${visibleColumns.length} من ${allColumns.length} عمود`;
+        }
+
+        function renderTable(data, searchTerm = '', totalCount = null) {
+            const total = totalCount !== null ? totalCount : data.length;
+            if (total === 0) {
+                setTableMessage('🔍 لا توجد نتائج تطابق بحثك');
+                return;
+            }
+
+            const pageData = getPageData(data);
+            const start = (currentPage - 1) * pageSize + 1;
+            const end = Math.min(start + pageData.length - 1, total);
+
+            showingStart.textContent = start;
+            showingEnd.textContent = end;
+            resultsCount.textContent = `${total} نتيجة`;
+            updatePagination(total);
+
+            let html = '';
+            const term = searchTerm.trim();
+            let highlightRegex = null;
+
+            if (term.length > 0) {
+                const words = term.split(/\s+/).filter(w => w.length > 0);
+                if (words.length > 0) {
+                    const pattern = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+                    highlightRegex = new RegExp(`(${pattern})`, 'gi');
+                }
+            }
+
+            pageData.forEach((item, index) => {
+                const globalIndex = (currentPage - 1) * pageSize + index + 1;
+                let rowHtml = `<td>${globalIndex}</td>`;
+                
+                visibleColumns.forEach(col => {
+                    let value = item[col] !== undefined && item[col] !== null ? String(item[col]) : '-';
+                    
+                    if (highlightRegex && (currentSearchColumn === 'all' || currentSearchColumn === col)) {
+                        value = value.replace(highlightRegex, (match) => `<span class="highlight">${match}</span>`);
+                    }
+                    
+                    rowHtml += `<td>${value}</td>`;
+                });
+                
+                html += `<tr>${rowHtml}</tr>`;
+            });
+
+            tableBody.innerHTML = html;
+            updateSortIndicators(sortColumn, sortDirection);
+        }
+
+        function updateSortIndicators(column, direction) {
+            document.querySelectorAll('#tableHead th[data-column]').forEach(th => {
+                const col = th.getAttribute('data-column');
+                th.classList.remove('active-sort');
+                const icon = th.querySelector('.sort-icon');
+                if (icon) {
+                    if (col === column) {
+                        th.classList.add('active-sort');
+                        icon.textContent = direction === 'asc' ? ' ▲' : ' ▼';
+                    } else {
+                        icon.textContent = ' ⇅';
+                    }
+                }
+            });
+            const dirText = direction === 'asc' ? 'تصاعدي ↑' : 'تنازلي ↓';
+            sortInfo.textContent = column && column !== 'index' ? `📌 مرتب حسب: ${column} (${dirText})` : '';
+        }
+
+        // ========== دالة التحديث ==========
+        function updateDisplay() {
+            if (!filteredData || filteredData.length === 0) {
+                if (fullData && fullData.length > 0) {
+                    filteredData = fullData.slice();
+                } else {
+                    setTableMessage('📂 حمّل ملف Excel أولاً');
+                    return;
+                }
+            }
+
+            let dataToShow = filteredData;
+            if (sortColumn && sortColumn !== 'index') {
+                dataToShow = sortData(filteredData, sortColumn, sortDirection);
+            }
+
+            renderTable(dataToShow, currentSearchTerm);
+            totalRecords.textContent = `📊 إجمالي السجلات: ${fullData.length.toLocaleString()}`;
+            const colName = currentSearchColumn === 'all' ? 'جميع الأعمدة' : currentSearchColumn;
+            searchInInfo.textContent = `🔍 البحث في: ${colName}`;
+        }
+
+        // ========== دالة البحث الأساسية (الحل الجديد) ==========
+        function performSearch() {
+            if (isSearching) return;
+
+            const searchTerm = searchInput.value.trim();
+            const searchCol = searchColumn.value;
+            currentSearchTerm = searchTerm;
+            currentSearchColumn = searchCol;
+            
+            if (!fullData || fullData.length === 0) {
+                setTableMessage('📂 حمّل ملف Excel أولاً');
+                return;
+            }
+
+            // إذا كان حقل البحث فارغاً، اعرض كل البيانات
+            if (searchTerm === '') {
+                filteredData = fullData.slice();
+                currentPage = 1;
+                updateDisplay();
+                searchTime.textContent = '';
+                return;
+            }
+
+            // بدء البحث
+            loadingSpinner.classList.add('active');
+            const startTime = performance.now();
+
+            // استخدام setTimeout لتجنب تجميد المتصفح
+            setTimeout(() => {
+                isSearching = true;
+                
+                // تقسيم كلمات البحث
+                const searchWords = searchTerm.split(/\s+/).filter(w => w.length > 0);
+                
+                if (searchWords.length === 0) {
+                    filteredData = fullData.slice();
+                    currentPage = 1;
+                    updateDisplay();
+                    loadingSpinner.classList.remove('active');
+                    isSearching = false;
+                    return;
+                }
+
+                const results = [];
+                const len = fullData.length;
+                const chunkSize = 5000;
+                let processed = 0;
+
+                function processChunk() {
+                    const end = Math.min(processed + chunkSize, len);
+                    
+                    for (let i = processed; i < end; i++) {
+                        const item = fullData[i];
+                        
+                        if (searchCol === 'all') {
+                            // البحث في جميع الأعمدة: السجل يطابق إذا وجدت أي كلمة في أي عمود
+                            let matchFound = false;
+                            
+                            // نمر على كل الكلمات
+                            for (let w = 0; w < searchWords.length; w++) {
+                                const word = searchWords[w].toLowerCase();
+                                let wordFound = false;
+                                
+                                // نبحث عن الكلمة في كل الأعمدة
+                                for (let col of allColumns) {
+                                    const value = String(item[col] || '').toLowerCase();
+                                    if (value.includes(word)) {
+                                        wordFound = true;
+                                        break;
+                                    }
+                                }
+                                
+                                if (wordFound) {
+                                    matchFound = true;
+                                    break;
+                                }
+                            }
+                            
+                            if (matchFound) {
+                                results.push(item);
+                            }
+                        } else {
+                            // البحث في عمود محدد: نتحقق من وجود كل الكلمات في العمود
+                            const value = String(item[searchCol] || '').toLowerCase();
+                            let allWordsMatch = true;
+                            
+                            for (let w = 0; w < searchWords.length; w++) {
+                                if (!value.includes(searchWords[w].toLowerCase())) {
+                                    allWordsMatch = false;
+                                    break;
+                                }
+                            }
+                            
+                            if (allWordsMatch) {
+                                results.push(item);
+                            }
+                        }
+                    }
+
+                    processed = end;
+                    const progress = (processed / len) * 100;
+                    progressBar.classList.add('active');
+                    progressFill.style.width = progress + '%';
+
+                    if (processed < len) {
+                        requestAnimationFrame(processChunk);
+                    } else {
+                        filteredData = results;
+                        currentPage = 1;
+                        updateDisplay();
+                        
+                        const endTime = performance.now();
+                        searchTime.textContent = `⏱ ${((endTime - startTime) / 1000).toFixed(2)} ثانية`;
+                        
+                        loadingSpinner.classList.remove('active');
+                        progressBar.classList.remove('active');
+                        progressFill.style.width = '0%';
+                        isSearching = false;
+                    }
+                }
+
+                processChunk();
+            }, 50);
+        }
+
+        // ========== دوال تخصيص الأعمدة ==========
+        function openColumnsModal() {
+            if (allColumns.length === 0) {
+                alert('⚠️ يرجى تحميل ملف Excel أولاً');
+                return;
+            }
+            
+            columnsList.innerHTML = '';
+            allColumns.forEach(col => {
+                const div = document.createElement('div');
+                div.className = 'column-checkbox';
+                const checked = visibleColumns.includes(col) ? 'checked' : '';
+                div.innerHTML = `
+                    <input type="checkbox" id="col_${col}" value="${col}" ${checked}>
+                    <label for="col_${col}">${col}</label>
+                `;
+                columnsList.appendChild(div);
+            });
+            
+            columnsModal.classList.add('active');
+        }
+
+        function applyColumns() {
+            const checkboxes = columnsList.querySelectorAll('input[type="checkbox"]:checked');
+            visibleColumns = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (visibleColumns.length === 0) {
+                alert('⚠️ يجب اختيار عمود واحد على الأقل');
+                return;
+            }
+            
+            columnsModal.classList.remove('active');
+            renderTableHeaders();
+            updateDisplay();
+        }
+
+        function selectAllColumns() {
+            columnsList.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        }
+
+        function deselectAllColumns() {
+            columnsList.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+
+        // ========== تصدير Excel ==========
+        function exportToExcel() {
+            if (!filteredData || filteredData.length === 0) {
+                alert('⚠️ لا توجد بيانات للتصدير');
+                return;
+            }
+
+            try {
+                const exportData = filteredData.map(item => {
+                    const row = {};
+                    visibleColumns.forEach(col => {
+                        row[col] = item[col] !== undefined && item[col] !== null ? item[col] : '';
+                    });
+                    return row;
+                });
+
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(exportData);
+                XLSX.utils.book_append_sheet(wb, ws, 'النتائج');
+                
+                const colWidths = visibleColumns.map(col => ({ 
+                    wch: Math.max(col.length * 2, 12) 
+                }));
+                ws['!cols'] = colWidths;
+                
+                const dateStr = new Date().toLocaleDateString('ar').replace(/\//g, '-');
+                const fileName = `نتائج_البحث_${dateStr}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                
+                alert(`✅ تم تصدير ${exportData.length} سجل بنجاح`);
+            } catch (error) {
+                console.error(error);
+                alert('❌ حدث خطأ أثناء التصدير: ' + error.message);
+            }
+        }
+
+        // ========== تحميل الملف ==========
+        function loadExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const startTime = performance.now();
+                    progressBar.classList.add('active');
+                    progressFill.style.width = '10%';
+                    
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true, defval: '' });
+                    
+                    progressFill.style.width = '40%';
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    progressFill.style.width = '80%';
+
+                    if (!jsonData || jsonData.length === 0) {
+                        fileInfo.textContent = '⚠️ الملف فارغ';
+                        fullData = [];
+                        allColumns = [];
+                        visibleColumns = [];
+                        setTableMessage('📭 لا توجد بيانات');
+                        progressBar.classList.remove('active');
+                        return;
+                    }
+
+                    fullData = jsonData;
+                    allColumns = Object.keys(jsonData[0]);
+                    visibleColumns = [...allColumns];
+                    
+                    searchColumn.innerHTML = '<option value="all">جميع الأعمدة</option>';
+                    allColumns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        searchColumn.appendChild(option);
+                    });
+                    
+                    renderTableHeaders();
+                    filteredData = fullData.slice();
+                    currentPage = 1;
+                    sortColumn = null;
+                    sortDirection = 'asc';
+                    
+                    const endTime = performance.now();
+                    fileInfo.textContent = `✅ ${file.name} (${fullData.length.toLocaleString()} سجل) - ${allColumns.length} عمود - تم في ${((endTime - startTime) / 1000).toFixed(1)} ثانية`;
+                    
+                    updateDisplay();
+                    progressFill.style.width = '100%';
+                    setTimeout(() => {
+                        progressBar.classList.remove('active');
+                        progressFill.style.width = '0%';
+                    }, 500);
+                    
+                    searchInput.value = '';
+                    currentSearchTerm = '';
+                    searchTime.textContent = '';
+                    sortInfo.textContent = '';
+                    
+                } catch (error) {
+                    console.error(error);
+                    fileInfo.textContent = '❌ خطأ في قراءة الملف';
+                    fullData = [];
+                    allColumns = [];
+                    visibleColumns = [];
+                    setTableMessage('⚠️ حدث خطأ أثناء المعالجة');
+                    progressBar.classList.remove('active');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ========== الأحداث ==========
+        btnCustomize.addEventListener('click', openColumnsModal);
+        modalApply.addEventListener('click', applyColumns);
+        modalCancel.addEventListener('click', () => columnsModal.classList.remove('active'));
+        btnSelectAll.addEventListener('click', selectAllColumns);
+        btnDeselectAll.addEventListener('click', deselectAllColumns);
+        
+        columnsModal.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        btnExport.addEventListener('click', exportToExcel);
+        searchColumn.addEventListener('change', performSearch);
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xlsx', 'xls'].includes(ext)) {
+                fileInfo.textContent = '⚠️ يرجى اختيار ملف Excel';
+                return;
+            }
+            loadExcelFile(file);
+            fileInput.value = '';
+        });
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+
+        prevPage.addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                updateDisplay();
+                document.getElementById('tableWrap').scrollTop = 0;
+            }
+        });
+
+        nextPage.addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                updateDisplay();
+                document.getElementById('tableWrap').scrollTop = 0;
+            }
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#1a6a8a';
+            this.style.background = '#ecf7ff';
+        });
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#b8d3e8';
+            this.style.background = '#f7fafd';
+        });
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#b8d3e8';
+            this.style.background = '#f7fafd';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (!['xlsx', 'xls'].includes(ext)) {
+                    fileInfo.textContent = '⚠️ يرجى إسقاط ملف Excel صالح';
+                    return;
+                }
+                loadExcelFile(file);
+            }
+        });
+
+        setTableMessage('📤 حمّل ملف Excel للبدء في البحث والترتيب');
+        document.getElementById('pagination').style.display = 'none';
+
+    })();
+</script>
+</body>
+</html>

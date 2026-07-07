@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مزامنة بيانات الطلاب - EMIS إلى Moodle</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f7f8fb;
+      color: #1d2939;
+    }
+
+    header {
+      background: #1f2937;
+      color: #f8fafc;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 10px 0 0;
+      color: #cbd5e1;
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.06);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    input[type="file"],
+    select,
+    button,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea {
+      min-height: 100px;
+      font-family: monospace;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      background: #ffffff;
+    }
+
+    input[type="file"]:focus,
+    select:focus,
+    button:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .button-secondary {
+      background: #475569;
+    }
+
+    .button-secondary:hover {
+      background: #334155;
+    }
+
+    .button-success {
+      background: #059669;
+    }
+
+    .button-success:hover {
+      background: #047857;
+    }
+
+    .button-danger {
+      background: #dc2626;
+    }
+
+    .button-danger:hover {
+      background: #b91c1c;
+    }
+
+    .button-warning {
+      background: #d97706;
+    }
+
+    .button-warning:hover {
+      background: #b45309;
+    }
+
+    .button-purple {
+      background: #7c3aed;
+    }
+
+    .button-purple:hover {
+      background: #6d28d9;
+    }
+
+    .button-info {
+      background: #0891b2;
+    }
+
+    .button-info:hover {
+      background: #0e7490;
+    }
+
+    .status-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .status-card {
+      flex: 1 1 180px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      min-width: 150px;
+    }
+
+    .status-card strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      text-align: start;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #e2e8f0;
+    }
+
+    .table-wrapper {
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      margin-bottom: 14px;
+      color: #0c4a6e;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .alert-purple {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+      color: #5b21b6;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      border-color: #bae6fd;
+      color: #0c4a6e;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .highlight-row {
+      background: #ede9fe !important;
+    }
+
+    .highlight-row:hover {
+      background: #ddd6fe !important;
+    }
+
+    .case-mismatch {
+      background: #fef3c7 !important;
+    }
+
+    .case-mismatch:hover {
+      background: #fde68a !important;
+    }
+
+    .excluded-row {
+      background: #f1f5f9 !important;
+      opacity: 0.6;
+    }
+
+    .excluded-row:hover {
+      background: #e2e8f0 !important;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      font-size: 1.2rem;
+      color: #2563eb;
+    }
+
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0% {
+        content: '';
+      }
+      25% {
+        content: '.';
+      }
+      50% {
+        content: '..';
+      }
+      75% {
+        content: '...';
+      }
+    }
+
+    .exclusion-help {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .exclusion-help code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 مزامنة بيانات الطلاب - EMIS → Moodle</h1>
+    <p>قم بتحميل ملف EMIS (المرجع الأساسي) وملف Moodle (المراد تحديثه)، ثم حدد أعمدة المطابقة للهوية والصف. الصفحة تعرض الاختلافات وتمنحك تصدير قوائم الإضافة والحذف والتعديل بصيغة CSV متوافقة مع الترميز العربي.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. تحميل الملفات</h2>
+      <div class="grid grid-2">
+        <div>
+          <label for="emisFile">📁 ملف EMIS (المرجع الأساسي)</label>
+          <input id="emisFile" type="file" accept=".xlsx,.xls,.csv" />
+          <small id="emisSheetLabel"></small>
+        </div>
+        <div>
+          <label for="moodleFile">📁 ملف Moodle (المراد تحديثه)</label>
+          <input id="moodleFile" type="file" accept=".xlsx,.xls,.csv" />
+          <small id="moodleSheetLabel"></small>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-top: 22px;">
+        <div>
+          <label for="emisIdColumn">🔑 مفتاح الهوية في EMIS</label>
+          <select id="emisIdColumn"></select>
+        </div>
+        <div>
+          <label for="emisClassColumn">📚 عمود الصف في EMIS</label>
+          <select id="emisClassColumn"></select>
+        </div>
+        <div>
+          <label for="moodleIdColumn">🔑 مفتاح الهوية في Moodle</label>
+          <select id="moodleIdColumn"></select>
+        </div>
+        <div>
+          <label for="moodleClassColumn">📚 عمود الصف في Moodle</label>
+          <select id="moodleClassColumn"></select>
+        </div>
+      </div>
+
+      <!-- Exclusions Section -->
+      <div class="card" style="margin-top: 18px; background: #f8fafc;">
+        <h3>🔒 استثناءات من Moodle</h3>
+        <p style="font-size: 0.9rem; color: #475569;">
+          أدخل المفاتيح الموجودة في <strong>Moodle</strong> التي تريد استثنائها من الحذف (مفتاح واحد في كل سطر)
+        </p>
+        <div class="grid grid-2">
+          <div>
+            <label for="exclusionList">📝 قائمة المفاتيح المستثناة (من Moodle)</label>
+            <textarea id="exclusionList" placeholder="440606671&#10;440606672&#10;440606673">
+                s_fatmah
+s_hamdi
+hashem
+s_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+t_roqaya
+m_sirin
+s_tareq
+m_wasima
+t1311703
+442226726xx
+441294832xx
+441331840xx
+441340536xx
+442383253xx
+441172889xx
+admin
+t_ashraf
+m_atef
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+s_nader
+s_tareq
+s_zeyad
+430220970xx
+430562611xx
+admin
+s_fatmah
+s_hamdi
+hashem
+s_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+t_roqaya
+m_sirin
+m_sufyan
+s_tareq
+student
+m_wasima
+admin
+t_ashraf
+m_atef
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+s_nader
+m_sirin
+s_tareq
+s_zeyad
+m_abdallah
+admin
+s_fatmah
+s_hamdi
+hashem
+s_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+t_roqaya
+s_tareq
+m_wasima
+440857324xx
+admin
+t_ashraf
+m_atef
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_maha
+t_maher
+ma.zaid
+t_m_amin
+s_nader
+t_roqaya
+m_sirin
+s_tareq
+s_zeyad
+436831507xx
+436086458xx
+435172382xx
+admin
+t_ashraf
+m_atef
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+t_m_amin
+s_nader
+t_roqaya
+s_tareq
+s_zeyad
+438138331xx
+437255805xx
+admin
+t_ashraf
+m_atef
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_jehad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+s_nader
+s_tareq
+s_zeyad
+434143319xx
+admin
+t_ashraf
+m_atef
+t_belal
+m_diyaeddin
+s_fatmah
+s_ghaysob
+s_hamdi
+hashem
+s_hatem
+m_hiba
+t_iman
+s_iyad
+t_maha
+t_maher
+ma.zaid
+m_mohammad
+t_m_amin
+s_nader
+t_roqaya
+s_tareq
+s_zeyad
+mohamad.hussein
+            </textarea>
+            <div class="exclusion-help">
+              💡 سيتم استثناء هذه المفاتيح <strong>من Moodle</strong> من قائمة <strong>الحذف</strong>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; justify-content: flex-end;">
+            <button id="loadExclusionsBtn" class="button-info" type="button">📥 تحميل استثناءات من ملف</button>
+            <input id="exclusionFileInput" type="file" accept=".txt,.csv" style="display: none;" />
+            <small style="margin-top: 8px; color: #64748b;">ملف نصي يحتوي على مفتاح واحد في كل سطر</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="compareBtn" class="button-secondary" disabled>🔍 مقارنة البيانات</button>
+        <button id="resetBtn" type="button">🔄 إعادة تعيين</button>
+      </div>
+    </section>
+
+    <section id="resultSection" class="card hidden">
+      <h2>2. نتائج التحقق</h2>
+      <div id="summary" class="status-box"></div>
+
+      <div class="card" style="background: #f1f5f9; border-color: #cbd5e1;">
+        <h3>📋 ملخص الإجراءات المطلوبة على Moodle</h3>
+        <div class="actions">
+          <button id="exportAddBtn" class="button-success" disabled>➕ تصدير الطلاب المراد إضافتهم</button>
+          <button id="exportRemoveBtn" class="button-danger" disabled>➖ تصدير الطلاب المراد حذفهم</button>
+          <button id="exportUpdateBtn" class="button-warning" disabled>✏️ تصدير الطلاب المراد تعديل صفوفهم</button>
+          <button id="exportInvalidBtn" class="button-purple" disabled>⚠️ تصدير المفاتيح غير القياسية</button>
+          <button id="exportExcludedBtn" class="button-info" disabled>🔒 تصدير المستثنيين من الحذف</button>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.9rem; color: #475569;">
+          ⚠️ التعديل: سيتم تحديث صف الطالب في Moodle ليتطابق مع الصف في EMIS
+        </p>
+      </div>
+
+      <div class="grid grid-4" style="gap: 16px; margin-top: 18px;">
+        <div class="card" style="border-right: 4px solid #059669;">
+          <h3 style="color: #059669;">➕ إضافة</h3>
+          <p style="font-size: 0.9rem; color: #475569;">طلاب موجودون في EMIS وليسوا في Moodle</p>
+          <div id="addCount" class="status-card" style="background: #ecfdf5;"><strong>0</strong> طالب</div>
+        </div>
+        <div class="card" style="border-right: 4px solid #dc2626;">
+          <h3 style="color: #dc2626;">➖ حذف</h3>
+          <p style="font-size: 0.9rem; color: #475569;">طلاب موجودون في Moodle وليسوا في EMIS</p>
+          <div id="removeCount" class="status-card" style="background: #fef2f2;"><strong>0</strong> طالب</div>
+        </div>
+        <div class="card" style="border-right: 4px solid #d97706;">
+          <h3 style="color: #d97706;">✏️ تعديل</h3>
+          <p style="font-size: 0.9rem; color: #475569;">طلاب مطابقون بالمفتاح لكن لديهم اختلاف في الصف</p>
+          <div id="updateCount" class="status-card" style="background: #fffbeb;"><strong>0</strong> طالب</div>
+        </div>
+        <div class="card" style="border-right: 4px solid #7c3aed;">
+          <h3 style="color: #7c3aed;">⚠️ غير قياسي</h3>
+          <p style="font-size: 0.9rem; color: #475569;">مفاتيح هوية تحتوي على نصوص في Moodle</p>
+          <div id="invalidCount" class="status-card" style="background: #ede9fe;"><strong>0</strong> مفتاح</div>
+        </div>
+      </div>
+
+      <div id="tablesSection"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer">
+  </script>
+  <script>
+    // ============= DOM Elements =============
+    const emisFileInput = document.getElementById('emisFile');
+    const moodleFileInput = document.getElementById('moodleFile');
+    const emisIdColumn = document.getElementById('emisIdColumn');
+    const emisClassColumn = document.getElementById('emisClassColumn');
+    const moodleIdColumn = document.getElementById('moodleIdColumn');
+    const moodleClassColumn = document.getElementById('moodleClassColumn');
+    const compareBtn = document.getElementById('compareBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultSection = document.getElementById('resultSection');
+    const summaryBox = document.getElementById('summary');
+    const addCount = document.getElementById('addCount');
+    const removeCount = document.getElementById('removeCount');
+    const updateCount = document.getElementById('updateCount');
+    const invalidCount = document.getElementById('invalidCount');
+    const tablesSection = document.getElementById('tablesSection');
+    const emisSheetLabel = document.getElementById('emisSheetLabel');
+    const moodleSheetLabel = document.getElementById('moodleSheetLabel');
+    const exportAddBtn = document.getElementById('exportAddBtn');
+    const exportRemoveBtn = document.getElementById('exportRemoveBtn');
+    const exportUpdateBtn = document.getElementById('exportUpdateBtn');
+    const exportInvalidBtn = document.getElementById('exportInvalidBtn');
+    const exportExcludedBtn = document.getElementById('exportExcludedBtn');
+    const exclusionList = document.getElementById('exclusionList');
+    const loadExclusionsBtn = document.getElementById('loadExclusionsBtn');
+    const exclusionFileInput = document.getElementById('exclusionFileInput');
+
+    // ============= Data Storage =============
+    let emisRows = [];
+    let moodleRows = [];
+    let emisHeaders = [];
+    let moodleHeaders = [];
+    let exclusionSet = new Set();
+
+    // ============= Exclusion Handling =============
+    function loadExclusionsFromText(text) {
+      const lines = text.split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+      
+      exclusionSet = new Set(lines);
+      updateExclusionCount();
+    }
+
+    function updateExclusionCount() {
+      const count = exclusionSet.size;
+      const label = document.querySelector('.exclusion-help');
+      if (label) {
+        label.innerHTML = `💡 عدد المفاتيح المستثناة من Moodle: <strong>${count}</strong> · سيتم استثناء هذه المفاتيح من قائمة <strong>الحذف</strong>`;
+      }
+    }
+
+    // Load exclusions from textarea
+    exclusionList.addEventListener('input', function() {
+      loadExclusionsFromText(this.value);
+    });
+
+    // Load exclusions from file
+    loadExclusionsBtn.addEventListener('click', function() {
+      exclusionFileInput.click();
+    });
+
+    exclusionFileInput.addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        exclusionList.value = text;
+        loadExclusionsFromText(text);
+        alert(`✅ تم تحميل ${exclusionSet.size} مفتاح مستثنى من Moodle`);
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
+
+    // ============= File Handling =============
+    function readWorkbook(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const data = new Uint8Array(event.target.result);
+          const workbook = XLSX.read(data, { type: 'array', codepage: 65001 });
+          callback(workbook);
+        } catch (error) {
+          alert('فشل قراءة الملف. تأكد من أنه ملف Excel صالح.');
+          console.error(error);
+        }
+      };
+      reader.onerror = () => alert('فشل قراءة الملف. تأكد من أنه ملف Excel صالح.');
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseFirstSheet(workbook) {
+      const firstSheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[firstSheetName];
+      const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (!raw.length) return { headers: [], rows: [], sheetName: firstSheetName };
+      const headers = raw[0].map((h) => String(h).trim());
+      const rows = raw.slice(1).map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = row[index] !== undefined ? row[index] : '';
+        });
+        return item;
+      }).filter((row) => Object.values(row).some((value) => String(value).trim() !== ''));
+      return { headers, rows, sheetName: firstSheetName };
+    }
+
+    function populateSelect(select, headers) {
+      select.innerHTML = `<option value="">اختر عمودًا</option>`;
+      headers.forEach((header) => {
+        const option = document.createElement('option');
+        option.value = header;
+        option.textContent = header;
+        select.appendChild(option);
+      });
+    }
+
+    function enableCompare() {
+      compareBtn.disabled = !emisRows.length || !moodleRows.length;
+    }
+
+    function updateFileLabel(label, sheetName, rows) {
+      label.textContent = sheetName ? `📄 ورقة: ${sheetName} · ${rows} صفوف` : '';
+    }
+
+    function handleFileInput(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      readWorkbook(file, (workbook) => {
+        const parsed = parseFirstSheet(workbook);
+        if (target === 'emis') {
+          emisHeaders = parsed.headers;
+          emisRows = parsed.rows;
+          populateSelect(emisIdColumn, emisHeaders);
+          populateSelect(emisClassColumn, emisHeaders);
+          updateFileLabel(emisSheetLabel, parsed.sheetName, emisRows.length);
+        } else {
+          moodleHeaders = parsed.headers;
+          moodleRows = parsed.rows;
+          populateSelect(moodleIdColumn, moodleHeaders);
+          populateSelect(moodleClassColumn, moodleHeaders);
+          updateFileLabel(moodleSheetLabel, parsed.sheetName, moodleRows.length);
+        }
+        enableCompare();
+      });
+    }
+
+    emisFileInput.addEventListener('change', (event) => handleFileInput(event, 'emis'));
+    moodleFileInput.addEventListener('change', (event) => handleFileInput(event, 'moodle'));
+
+    // ============= Optimized Data Processing =============
+    const normalizeCache = new Map();
+
+    function normalizeValue(value) {
+      if (!value && value !== 0) return '';
+      const str = String(value).trim().replace(/\s+/g, ' ');
+      const key = str;
+      if (normalizeCache.has(key)) return normalizeCache.get(key);
+      const result = str.toLowerCase();
+      normalizeCache.set(key, result);
+      return result;
+    }
+
+    function isNumericId(value) {
+      if (!value && value !== 0) return false;
+      return /^[0-9]+$/.test(String(value).trim());
+    }
+
+    function normalizeClassValue(value) {
+      if (!value && value !== 0) return '';
+      const str = String(value).trim();
+      
+      if (/^[0-9]+$/.test(str)) return str;
+      
+      let cleaned = str
+        .replace(/grade|class|level|stage|basic|الصف|الأساسي|الأساسية|الفصل|السنة|المستوى|المرحلة|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|primary|elementary|preparatory|secondary|الإعدادي|الابتدائي|الثانوي|الروضة/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const arabicToEnglish = {
+        '٠': '0',
+        '١': '1',
+        '٢': '2',
+        '٣': '3',
+        '٤': '4',
+        '٥': '5',
+        '٦': '6',
+        '٧': '7',
+        '٨': '8',
+        '٩': '9'
+      };
+      
+      let result = '';
+      for (const char of cleaned) {
+        result += arabicToEnglish[char] || char;
+      }
+
+      const match = result.match(/[0-9]+/);
+      if (match) return match[0];
+
+      const wordMap = {
+        'الاول': '1',
+        'الأول': '1',
+        'اول': '1',
+        'أول': '1',
+        'first': '1',
+        'الثاني': '2',
+        'ثاني': '2',
+        'second': '2',
+        'الثالث': '3',
+        'ثالث': '3',
+        'third': '3',
+        'الرابع': '4',
+        'رابع': '4',
+        'fourth': '4',
+        'الخامس': '5',
+        'خامس': '5',
+        'fifth': '5',
+        'السادس': '6',
+        'سادس': '6',
+        'sixth': '6',
+        'السابع': '7',
+        'سابع': '7',
+        'seventh': '7',
+        'الثامن': '8',
+        'ثامن': '8',
+        'eighth': '8',
+        'التاسع': '9',
+        'تاسع': '9',
+        'ninth': '9',
+      };
+
+      const lower = result.toLowerCase();
+      for (const [word, num] of Object.entries(wordMap)) {
+        if (lower.includes(word)) return num;
+      }
+
+      return result;
+    }
+
+    // ============= Main Comparison =============
+    function compareData() {
+      const emisKey = emisIdColumn.value;
+      const emisClass = emisClassColumn.value;
+      const moodleKey = moodleIdColumn.value;
+      const moodleClass = moodleClassColumn.value;
+
+      if (!emisKey || !emisClass || !moodleKey || !moodleClass) {
+        alert('يرجى اختيار أعمدة الهوية ورقم الصف في كلا الملفين قبل المقارنة.');
+        return;
+      }
+
+      compareBtn.disabled = true;
+      compareBtn.textContent = '⏳ جاري المقارنة...';
+
+      setTimeout(() => {
+        try {
+          normalizeCache.clear();
+
+          // Build EMIS map
+          const emisMap = new Map();
+          const emisOriginalMap = new Map();
+          
+          for (const row of emisRows) {
+            const rawValue = row[emisKey];
+            const normalized = normalizeValue(rawValue);
+            if (normalized) {
+              emisMap.set(normalized, row);
+              emisOriginalMap.set(normalized, rawValue);
+            }
+          }
+
+          // Build Moodle maps - with exclusion check
+          const moodleMap = new Map();
+          const moodleOriginalMap = new Map();
+          const invalidIds = [];
+          const moodleKeys = new Set();
+
+          for (const row of moodleRows) {
+            const rawValue = row[moodleKey];
+            const normalized = normalizeValue(rawValue);
+            if (!normalized) continue;
+            
+            // Store all keys for processing, but mark excluded ones
+            moodleKeys.add(normalized);
+            moodleMap.set(normalized, row);
+            moodleOriginalMap.set(normalized, rawValue);
+            
+            if (!isNumericId(rawValue)) {
+              invalidIds.push({
+                row: row,
+                idValue: rawValue,
+                normalizedKey: normalized
+              });
+            }
+          }
+
+          // Quick comparison
+          const emisKeys = new Set(emisMap.keys());
+          
+          const toAdd = [];
+          const toUpdate = [];
+          const caseMismatches = [];
+
+          // Pre-compute class values
+          const emisClassMap = new Map();
+          for (const [key, row] of emisMap) {
+            emisClassMap.set(key, normalizeClassValue(row[emisClass]));
+          }
+
+          const moodleClassMap = new Map();
+          for (const [key, row] of moodleMap) {
+            moodleClassMap.set(key, normalizeClassValue(row[moodleClass]));
+          }
+
+          // Compare
+          for (const key of emisKeys) {
+            const moodleRow = moodleMap.get(key);
+            if (!moodleRow) {
+              toAdd.push(emisMap.get(key));
+            } else {
+              // Check case mismatch
+              const emisOrig = emisOriginalMap.get(key);
+              const moodleOrig = moodleOriginalMap.get(key);
+              if (emisOrig !== moodleOrig) {
+                caseMismatches.push({
+                  emis: emisMap.get(key),
+                  moodle: moodleRow,
+                  key: key,
+                  emisValue: emisOrig,
+                  moodleValue: moodleOrig
+                });
+              }
+              
+              // Check class mismatch
+              const emisClassVal = emisClassMap.get(key);
+              const moodleClassVal = moodleClassMap.get(key);
+              if (emisClassVal !== moodleClassVal) {
+                toUpdate.push({
+                  emis: emisMap.get(key),
+                  moodle: moodleRow,
+                  key: key,
+                  emisValue: emisOrig,
+                  moodleValue: moodleOrig
+                });
+              }
+            }
+          }
+
+          // Find removals: in Moodle but not in EMIS
+          const toRemove = [];
+          const toExclude = []; // Excluded from removal
+          
+          for (const key of moodleKeys) {
+            if (!emisMap.has(key)) {
+              // Check if this key is in exclusion list (using Moodle values)
+              const moodleOriginalValue = moodleOriginalMap.get(key);
+              const isExcluded = exclusionSet.has(key) || 
+                                 exclusionSet.has(moodleOriginalValue) ||
+                                 exclusionSet.has(String(moodleOriginalValue));
+              
+              if (isExcluded) {
+                toExclude.push({
+                  row: moodleMap.get(key),
+                  key: key,
+                  originalValue: moodleOriginalValue
+                });
+              } else {
+                toRemove.push(moodleMap.get(key));
+              }
+            }
+          }
+
+          renderResults({
+            toAdd,
+            toRemove,
+            toUpdate,
+            invalidIds,
+            caseMismatches,
+            toExclude,
+            emisKey,
+            emisClass,
+            moodleKey,
+            moodleClass
+          });
+
+        } catch (error) {
+          console.error('Error in comparison:', error);
+          alert('حدث خطأ أثناء المقارنة. يرجى التحقق من البيانات والمحاولة مرة أخرى.');
+        } finally {
+          compareBtn.disabled = false;
+          compareBtn.textContent = '🔍 مقارنة البيانات';
+        }
+      }, 100);
+    }
+
+    // ============= Rendering =============
+    function renderResults({ toAdd, toRemove, toUpdate, invalidIds, caseMismatches, toExclude, emisKey, emisClass, moodleKey, moodleClass }) {
+      resultSection.classList.remove('hidden');
+
+      addCount.innerHTML = `<strong>${toAdd.length}</strong> طالب`;
+      removeCount.innerHTML = `<strong>${toRemove.length}</strong> طالب`;
+      updateCount.innerHTML = `<strong>${toUpdate.length}</strong> طالب`;
+      invalidCount.innerHTML = `<strong>${invalidIds.length}</strong> مفتاح`;
+
+      summaryBox.innerHTML = `
+        <div class="status-card" style="background: #ecfdf5; border-color: #a7f3d0;">
+          <strong>📊 EMIS</strong>
+          <span>${emisRows.length} صف</span>
+        </div>
+        <div class="status-card" style="background: #fef2f2; border-color: #fca5a5;">
+          <strong>📊 Moodle</strong>
+          <span>${moodleRows.length} صف</span>
+        </div>
+        <div class="status-card" style="background: #ecfdf5; border-color: #a7f3d0;">
+          <strong>➕ للإضافة</strong>
+          <span>${toAdd.length}</span>
+        </div>
+        <div class="status-card" style="background: #fef2f2; border-color: #fca5a5;">
+          <strong>➖ للحذف</strong>
+          <span>${toRemove.length}</span>
+        </div>
+        <div class="status-card" style="background: #fffbeb; border-color: #fcd34d;">
+          <strong>✏️ للتعديل</strong>
+          <span>${toUpdate.length}</span>
+        </div>
+        <div class="status-card" style="background: #ede9fe; border-color: #c4b5fd;">
+          <strong>⚠️ غير قياسي</strong>
+          <span>${invalidIds.length}</span>
+        </div>
+        ${caseMismatches.length > 0 ? `
+        <div class="status-card" style="background: #fef3c7; border-color: #fcd34d;">
+          <strong>🔄 اختلاف حالة أحرف</strong>
+          <span>${caseMismatches.length}</span>
+        </div>
+        ` : ''}
+        ${toExclude.length > 0 ? `
+        <div class="status-card" style="background: #e2e8f0; border-color: #94a3b8;">
+          <strong>🔒 مستثنى من الحذف (Moodle)</strong>
+          <span>${toExclude.length}</span>
+        </div>
+        ` : ''}
+      `;
+
+      exportAddBtn.disabled = toAdd.length === 0;
+      exportRemoveBtn.disabled = toRemove.length === 0;
+      exportUpdateBtn.disabled = toUpdate.length === 0;
+      exportInvalidBtn.disabled = invalidIds.length === 0;
+      exportExcludedBtn.disabled = toExclude.length === 0;
+
+      tablesSection.innerHTML = '';
+
+      // Add tables
+      if (toAdd.length > 0) {
+        tablesSection.appendChild(createTableCard('➕ الطلاب المراد إضافتهم إلى Moodle', toAdd, emisHeaders, 'add'));
+      }
+      
+      if (toRemove.length > 0) {
+        tablesSection.appendChild(createTableCard('➖ الطلاب المراد حذفهم من Moodle', toRemove, moodleHeaders, 'remove'));
+      }
+      
+      if (toUpdate.length > 0) {
+        tablesSection.appendChild(createUpdateCard('✏️ الطلاب المراد تعديل صفوفهم في Moodle', toUpdate, emisKey, emisClass, moodleClass));
+      }
+      
+      if (caseMismatches.length > 0) {
+        tablesSection.appendChild(createCaseMismatchCard('🔄 اختلاف حالة الأحرف (يجب التوحيد)', caseMismatches, moodleHeaders, moodleKey));
+      }
+      
+      if (invalidIds.length > 0) {
+        tablesSection.appendChild(createInvalidIdsCard('⚠️ المفاتيح غير القياسية في Moodle', invalidIds, moodleHeaders, moodleKey));
+      }
+
+      if (toExclude.length > 0) {
+        tablesSection.appendChild(createExcludedCard('🔒 المفاتيح المستثناة من الحذف (من Moodle)', toExclude, moodleHeaders, moodleKey));
+      }
+
+      // If no data
+      if (toAdd.length === 0 && toRemove.length === 0 && toUpdate.length === 0 && 
+          caseMismatches.length === 0 && invalidIds.length === 0 && toExclude.length === 0) {
+        tablesSection.innerHTML = `
+          <div class="card">
+            <div class="alert alert-success">
+              ✅ جميع البيانات متطابقة! لا توجد اختلافات بين EMIS و Moodle.
+            </div>
+          </div>
+        `;
+      }
+
+      // Export handlers
+      exportAddBtn.onclick = () => exportToCsvWithBOM('add_students_moodle.csv', toAdd, emisHeaders);
+      exportRemoveBtn.onclick = () => exportToCsvWithBOM('remove_students_moodle.csv', toRemove, moodleHeaders);
+      exportUpdateBtn.onclick = () => exportUpdateToCsvWithBOM('update_students_moodle.csv', toUpdate, emisKey, emisClass, moodleClass);
+      exportInvalidBtn.onclick = () => exportInvalidIdsToCsvWithBOM('invalid_ids_moodle.csv', invalidIds, moodleHeaders, moodleKey);
+      exportExcludedBtn.onclick = () => exportExcludedToCsvWithBOM('excluded_from_removal.csv', toExclude, moodleHeaders, moodleKey);
+    }
+
+    function createTableCard(title, rows, headers, type) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+
+      let alertClass = '';
+      if (type === 'add') alertClass = 'alert-success';
+      else if (type === 'remove') alertClass = 'alert-danger';
+
+      wrapper.innerHTML = `
+        <h3>${title}</h3>
+        <div class="alert ${alertClass}" style="margin-bottom: 12px;">
+          عدد الطلاب: <strong>${rows.length}</strong>
+        </div>
+      `;
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      headers.forEach((col) => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const displayRows = rows.length > 1000 ? rows.slice(0, 1000) : rows;
+      const hiddenCount = rows.length - displayRows.length;
+
+      for (const row of displayRows) {
+        const tr = document.createElement('tr');
+        headers.forEach((col) => {
+          const td = document.createElement('td');
+          td.textContent = row[col] ?? '';
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+
+      if (hiddenCount > 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = headers.length;
+        td.style.textAlign = 'center';
+        td.style.color = '#64748b';
+        td.style.fontStyle = 'italic';
+        td.textContent = `... و ${hiddenCount} صفوف إضافية (تم عرض أول 1000 صف فقط)`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      wrapper.appendChild(tableWrapper);
+      return wrapper;
+    }
+
+    function createInvalidIdsCard(title, invalidIds, headers, idColumn) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+      wrapper.innerHTML = `
+        <h3>${title}</h3>
+        <div class="alert alert-purple" style="margin-bottom: 12px;">
+          ⚠️ عدد المفاتيح غير القياسية: <strong>${invalidIds.length}</strong>
+          <br>
+          <small>هذه المفاتيح تحتوي على نصوص ولا يمكن مطابقتها مع EMIS. يجب مراجعتها يدوياً.</small>
+        </div>
+      `;
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+
+      headers.forEach((col) => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+      });
+      const thHighlight = document.createElement('th');
+      thHighlight.textContent = '⚠️ القيمة غير القياسية';
+      thHighlight.style.background = '#ede9fe';
+      headerRow.appendChild(thHighlight);
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const displayRows = invalidIds.length > 1000 ? invalidIds.slice(0, 1000) : invalidIds;
+      
+      for (const { row, idValue } of displayRows) {
+        const tr = document.createElement('tr');
+        tr.className = 'highlight-row';
+
+        headers.forEach((col) => {
+          const td = document.createElement('td');
+          td.textContent = row[col] ?? '';
+          if (col === idColumn) {
+            td.style.fontWeight = 'bold';
+            td.style.color = '#7c3aed';
+          }
+          tr.appendChild(td);
+        });
+
+        const tdHighlight = document.createElement('td');
+        tdHighlight.textContent = idValue;
+        tdHighlight.style.background = '#ede9fe';
+        tdHighlight.style.fontWeight = 'bold';
+        tdHighlight.style.color = '#dc2626';
+        tr.appendChild(tdHighlight);
+
+        tbody.appendChild(tr);
+      }
+      
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      wrapper.appendChild(tableWrapper);
+      return wrapper;
+    }
+
+    function createCaseMismatchCard(title, caseMismatches, headers, idColumn) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+      wrapper.innerHTML = `
+        <h3>${title}</h3>
+        <div class="alert alert-warning" style="margin-bottom: 12px;">
+          🔄 عدد المفاتيح ذات اختلاف حالة الأحرف: <strong>${caseMismatches.length}</strong>
+          <br>
+          <small>المفتاح موجود في كلا النظامين لكن بحالة أحرف مختلفة. يوصى بتوحيد الحالة (مثلاً: تحويل الكل إلى أحرف كبيرة أو صغيرة).</small>
+        </div>
+      `;
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+
+      headers.forEach((col) => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+      });
+      const thEmis = document.createElement('th');
+      thEmis.textContent = '📊 القيمة في EMIS';
+      thEmis.style.background = '#ecfdf5';
+      headerRow.appendChild(thEmis);
+
+      const thMoodle = document.createElement('th');
+      thMoodle.textContent = '📊 القيمة في Moodle';
+      thMoodle.style.background = '#fef2f2';
+      headerRow.appendChild(thMoodle);
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const displayRows = caseMismatches.length > 1000 ? caseMismatches.slice(0, 1000) : caseMismatches;
+
+      for (const { emis, moodle, emisValue, moodleValue } of displayRows) {
+        const tr = document.createElement('tr');
+        tr.className = 'case-mismatch';
+
+        headers.forEach((col) => {
+          const td = document.createElement('td');
+          td.textContent = moodle[col] ?? '';
+          if (col === idColumn) {
+            td.style.fontWeight = 'bold';
+            td.style.color = '#d97706';
+          }
+          tr.appendChild(td);
+        });
+
+        const tdEmis = document.createElement('td');
+        tdEmis.textContent = emisValue;
+        tdEmis.style.background = '#ecfdf5';
+        tdEmis.style.fontWeight = 'bold';
+        tdEmis.style.color = '#059669';
+        tr.appendChild(tdEmis);
+
+        const tdMoodle = document.createElement('td');
+        tdMoodle.textContent = moodleValue;
+        tdMoodle.style.background = '#fef2f2';
+        tdMoodle.style.fontWeight = 'bold';
+        tdMoodle.style.color = '#dc2626';
+        tr.appendChild(tdMoodle);
+
+        tbody.appendChild(tr);
+      }
+      
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      wrapper.appendChild(tableWrapper);
+      return wrapper;
+    }
+
+    function createExcludedCard(title, toExclude, headers, idColumn) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+      wrapper.innerHTML = `
+        <h3>${title}</h3>
+        <div class="alert alert-info" style="margin-bottom: 12px;">
+          🔒 عدد المفاتيح المستثناة من الحذف: <strong>${toExclude.length}</strong>
+          <br>
+          <small>هذه المفاتيح موجودة في <strong>Moodle</strong> وليست في EMIS، لكنها مستثناة من الحذف وفقاً لقائمة الاستثناءات.</small>
+        </div>
+      `;
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+
+      headers.forEach((col) => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+      });
+      const thExcluded = document.createElement('th');
+      thExcluded.textContent = '🔑 المفتاح المستثنى (Moodle)';
+      thExcluded.style.background = '#e2e8f0';
+      headerRow.appendChild(thExcluded);
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const displayRows = toExclude.length > 1000 ? toExclude.slice(0, 1000) : toExclude;
+
+      for (const { row, originalValue } of displayRows) {
+        const tr = document.createElement('tr');
+        tr.className = 'excluded-row';
+
+        headers.forEach((col) => {
+          const td = document.createElement('td');
+          td.textContent = row[col] ?? '';
+          if (col === idColumn) {
+            td.style.fontWeight = 'bold';
+            td.style.color = '#64748b';
+          }
+          tr.appendChild(td);
+        });
+
+        const tdExcluded = document.createElement('td');
+        tdExcluded.textContent = originalValue;
+        tdExcluded.style.background = '#e2e8f0';
+        tdExcluded.style.fontWeight = 'bold';
+        tdExcluded.style.color = '#475569';
+        tr.appendChild(tdExcluded);
+
+        tbody.appendChild(tr);
+      }
+      
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      wrapper.appendChild(tableWrapper);
+      return wrapper;
+    }
+
+    function createUpdateCard(title, rows, emisKey, emisClass, moodleClass) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card';
+      wrapper.innerHTML = `
+        <h3>${title}</h3>
+        <div class="alert alert-warning" style="margin-bottom: 12px;">
+          عدد الطلاب: <strong>${rows.length}</strong> · سيتم تحديث الصف في Moodle ليتطابق مع EMIS
+        </div>
+      `;
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'table-wrapper';
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      ['مفتاح الطالب', 'الصف في EMIS (المرجع)', 'الصف الحالي في Moodle', 'الصف الجديد المطلوب في Moodle'].forEach((text) => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const displayRows = rows.length > 1000 ? rows.slice(0, 1000) : rows;
+
+      for (const { emis, moodle, emisValue } of displayRows) {
+        const tr = document.createElement('tr');
+        const displayKey = emisValue || '';
+        const emisClassValue = emis[emisClass] ?? '';
+        const moodleClassValue = moodle[moodleClass] ?? '';
+        [displayKey, emisClassValue, moodleClassValue, emisClassValue].forEach((value) => {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      }
+      
+      table.appendChild(tbody);
+      tableWrapper.appendChild(table);
+      wrapper.appendChild(tableWrapper);
+      return wrapper;
+    }
+
+    // ============= Export with UTF-8 BOM =============
+    function exportToCsvWithBOM(filename, rows, headers) {
+      if (!rows.length) return;
+
+      const BOM = '\uFEFF';
+      const csvRows = [headers.join(',')];
+
+      for (const row of rows) {
+        const values = headers.map((header) => {
+          const cell = row[header] ?? '';
+          return `"${String(cell).replace(/"/g, '""')}"`;
+        });
+        csvRows.push(values.join(','));
+      }
+
+      const content = BOM + csvRows.join('\r\n');
+      downloadFile(filename, content);
+    }
+
+    function exportUpdateToCsvWithBOM(filename, rows, emisKey, emisClass, moodleClass) {
+      if (!rows.length) return;
+
+      const BOM = '\uFEFF';
+      const headers = ['مفتاح الطالب', 'الصف في EMIS (المرجع)', 'الصف الحالي في Moodle', 'الصف الجديد المطلوب في Moodle'];
+      const csvRows = [headers.join(',')];
+
+      for (const { emis, moodle, emisValue } of rows) {
+        const displayKey = emisValue || '';
+        const values = [
+          displayKey,
+          emis[emisClass] ?? '',
+          moodle[moodleClass] ?? '',
+          emis[emisClass] ?? ''
+        ];
+        csvRows.push(values.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','));
+      }
+
+      const content = BOM + csvRows.join('\r\n');
+      downloadFile(filename, content);
+    }
+
+    function exportInvalidIdsToCsvWithBOM(filename, invalidIds, headers, idColumn) {
+      if (!invalidIds.length) return;
+
+      const BOM = '\uFEFF';
+      const exportHeaders = [...headers, '⚠️ القيمة غير القياسية'];
+      const csvRows = [exportHeaders.join(',')];
+
+      for (const { row, idValue } of invalidIds) {
+        const values = headers.map((header) => {
+          const cell = row[header] ?? '';
+          return `"${String(cell).replace(/"/g, '""')}"`;
+        });
+        values.push(`"${String(idValue).replace(/"/g, '""')}"`);
+        csvRows.push(values.join(','));
+      }
+
+      const content = BOM + csvRows.join('\r\n');
+      downloadFile(filename, content);
+    }
+
+    function exportExcludedToCsvWithBOM(filename, toExclude, headers, idColumn) {
+      if (!toExclude.length) return;
+
+      const BOM = '\uFEFF';
+      const exportHeaders = [...headers, '🔑 المفتاح المستثنى (Moodle)'];
+      const csvRows = [exportHeaders.join(',')];
+
+      for (const { row, originalValue } of toExclude) {
+        const values = headers.map((header) => {
+          const cell = row[header] ?? '';
+          return `"${String(cell).replace(/"/g, '""')}"`;
+        });
+        values.push(`"${String(originalValue).replace(/"/g, '""')}"`);
+        csvRows.push(values.join(','));
+      }
+
+      const content = BOM + csvRows.join('\r\n');
+      downloadFile(filename, content);
+    }
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // ============= Event Listeners =============
+    compareBtn.addEventListener('click', compareData);
+
+    resetBtn.addEventListener('click', () => {
+      emisFileInput.value = '';
+      moodleFileInput.value = '';
+      emisIdColumn.innerHTML = '<option value="">اختر عمودًا</option>';
+      emisClassColumn.innerHTML = '<option value="">اختر عمودًا</option>';
+      moodleIdColumn.innerHTML = '<option value="">اختر عمودًا</option>';
+      moodleClassColumn.innerHTML = '<option value="">اختر عمودًا</option>';
+      emisRows = [];
+      moodleRows = [];
+      emisHeaders = [];
+      moodleHeaders = [];
+      emisSheetLabel.textContent = '';
+      moodleSheetLabel.textContent = '';
+      resultSection.classList.add('hidden');
+      summaryBox.innerHTML = '';
+      tablesSection.innerHTML = '';
+      compareBtn.disabled = true;
+      exportAddBtn.disabled = true;
+      exportRemoveBtn.disabled = true;
+      exportUpdateBtn.disabled = true;
+      exportInvalidBtn.disabled = true;
+      exportExcludedBtn.disabled = true;
+      normalizeCache.clear();
+      exclusionList.value = '';
+      exclusionSet.clear();
+      updateExclusionCount();
+    });
+
+    // Initialize exclusion count
+    updateExclusionCount();
+  </script>
+</body>
+</html>

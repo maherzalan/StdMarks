@@ -3195,6 +3195,7 @@ window.addEventListener('DOMContentLoaded', function() {
         { key: 'region', name: 'المنطقة', width: '120px' },
         { key: 'school', name: 'المدرسة', width: '150px' },
         { key: 'grade', name: 'الصف', width: '80px' },
+        { key: 'section', name: 'الشعبة', width: '100px' },
         { key: 'gender', name: 'الجنس', width: '80px' },
         { key: 'completedMonths', name: 'الأشهر المكتملة', width: '120px' },
         { key: 'status', name: 'الحالة', width: '150px' },
@@ -3262,6 +3263,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 const region = student['المنطقة التعليمية'] || student['region'] || '';
                 const school = student['المدرسة'] || student['school'] || '';
                 const grade = student['الصف'] || student['grade'] || '';
+                const section = student['الشعبة'] || student['section'] || student['division'] || '';
                 const gender = student['الجنس'] || '';
                 const completedMonths = student.monthStats ? student.monthStats.completedMonths : 0;
                 const totalMonths = monthlyGrades.length;
@@ -3277,6 +3279,7 @@ window.addEventListener('DOMContentLoaded', function() {
                     <td>${region}</td>
                     <td>${school}</td>
                     <td class="text-center">${grade}</td>
+                    <td class="text-center">${section}</td>
                     <td class="text-center">${gender}</td>
                     <td class="text-center">
                         <span class="badge ${completionBadgeClass}">${completedMonths}/${totalMonths}</span>
@@ -3311,9 +3314,10 @@ window.addEventListener('DOMContentLoaded', function() {
                     });
 
                     const statusColumnName = `حالة ${monthName}`;
-                    const statusValue = student[statusColumnName] || 'غير متقدم';
-                    const statusColor = statusValue === 'مكتمل' ? '#27ae60' : statusValue === 'غير متقدم' ? '#e74c3c' : '#f39c12';
-                    rowHtml += `<td class="text-center" style="font-weight:600; color:${statusColor};">${statusValue}</td>`;
+                    const monthInfo = student.monthStats?.monthsStatus?.[month.number];
+                    const statusDisplay = formatMonthStatusDisplay(monthInfo);
+                    const statusColor = monthInfo?.status === 'مكتمل' ? '#27ae60' : monthInfo?.status === 'غير متقدم' ? '#e74c3c' : '#f39c12';
+                    rowHtml += `<td class="text-center" style="font-weight:600; color:${statusColor};">${statusDisplay}</td>`;
                 });
 
                 rowHtml += '</tr>';
@@ -3339,6 +3343,21 @@ window.addEventListener('DOMContentLoaded', function() {
                 'علوم': 'science'
             };
             return mapping[subjectName] || subjectName;
+        }
+
+        function formatMonthStatusDisplay(monthInfo) {
+            if (!monthInfo) {
+                return '❌ غير متقدم (0/4)';
+            }
+            const completed = Number(monthInfo.completed || 0);
+            const total = Number(monthInfo.total || 4);
+            if (monthInfo.status === 'مكتمل') {
+                return `✅ مكتمل (${completed}/${total})`;
+            }
+            if (monthInfo.status === 'غير متقدم') {
+                return `❌ غير متقدم (${completed}/${total})`;
+            }
+            return `⚠️ غير مكتمل (${completed}/${total})`;
         }
 
         function setupStudentSearch() {
@@ -3517,6 +3536,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 row['المدرسة'] = student['المدرسة'] || student['school'] || '';
                 row['الصف'] = gradeNum;
                 row['اسم الصف'] = getGradeNameFromNumber(gradeNum);
+                row['الشعبة'] = student['الشعبة'] || student['section'] || student['division'] || '';
                 row['الجنس'] = student['الجنس'] || '';
 
                 // الأعمدة الجديدة
@@ -3560,7 +3580,12 @@ window.addEventListener('DOMContentLoaded', function() {
                         row[columnName] = student[columnName] !== undefined ? student[columnName] : null;
                     });
                     const statusColumnName = `حالة ${monthName}`;
-                    row[statusColumnName] = student[statusColumnName] || 'غير متقدم';
+                    const monthInfo = student.monthStats?.monthsStatus?.[month.number] || {
+                        status: student[statusColumnName] || 'غير متقدم',
+                        completed: 0,
+                        total: 4
+                    };
+                    row[statusColumnName] = formatMonthStatusDisplay(monthInfo);
                 });
 
                 return row;
@@ -4411,6 +4436,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 'منطقة', 'region', 'محافظة',
                 'مدرسة', 'school', 'المدرسة',
                 'صف', 'grade', 'class', 'فصل',
+                'شعبة', 'division',
                 'جنس', 'gender', 'sex'
             ];
 
@@ -4476,6 +4502,10 @@ window.addEventListener('DOMContentLoaded', function() {
                 'المدرسة': 'المدرسة',
                 'grade': 'الصف',
                 'الصف': 'الصف',
+                'section': 'الشعبة',
+                'شعبة': 'الشعبة',
+                'division': 'الشعبة',
+                'الشعبة': 'الشعبة',
                 'gender': 'الجنس',
                 'الجنس': 'الجنس',
 
@@ -4514,6 +4544,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 'region', 'المنطقة',
                 'school', 'المدرسة',
                 'grade', 'الصف',
+                'section', 'الشعبة', 'division',
                 'gender', 'الجنس',
                 'completedMonths',
                 'completionRate',
@@ -4531,7 +4562,8 @@ window.addEventListener('DOMContentLoaded', function() {
                 { key: 'region', name: 'المنطقة', category: 'basic', default: true, order: 3 },
                 { key: 'school', name: 'المدرسة', category: 'basic', default: true, order: 4 },
                 { key: 'grade', name: 'الصف', category: 'basic', default: true, order: 5 },
-                { key: 'gender', name: 'الجنس', category: 'basic', default: true, order: 6 },
+                { key: 'section', name: 'الشعبة', category: 'basic', default: true, order: 6 },
+                { key: 'gender', name: 'الجنس', category: 'basic', default: true, order: 7 },
                 { key: 'completedMonths', name: 'عدد الأشهر المكتملة', category: 'stats', default: true, order: 7 },
                 { key: 'completionRate', name: 'نسبة الإكمال %', category: 'stats', default: true, order: 8 },
                 { key: 'status', name: 'الحالة', category: 'stats', default: true, order: 9 }
